@@ -329,6 +329,16 @@ main{will-change:transform}
 .kwheel .ktab.ctr,.kwheel .ktab.on{color:var(--ink);font-weight:700}
 .kwheel .ktab.red{color:var(--p1)}
 .kwheel .ktab span{background:light-dark(#e6dccb,#3a4049)}.kwheel .ktab.on span{background:var(--acc);color:light-dark(#fff,#2e2218)}
+/* барабан папок и структура */
+.kwheel.fw{height:48px;margin-top:0}
+body.kdragging .fw .ktabs{scroll-snap-type:none!important}
+.kwheel .fwi{flex:none;display:inline-flex;align-items:center;gap:6px;scroll-snap-align:center;min-height:38px;padding:6px 12px;font-size:calc(15px*var(--z,1));color:var(--mut);white-space:nowrap;transition:color .15s}
+.kwheel .fwi.ctr,.kwheel .fwi.on{color:var(--ink);font-weight:700}.kwheel .fwi svg.i{width:16px;height:16px}.kwheel .fwi.dover{outline:2px dashed var(--acc);border-radius:10px;color:var(--acc)}
+.fstruct{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px;flex:none}
+.fsc{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;background:var(--card);box-shadow:0 1px 2px #0000000f;font-size:calc(13.5px*var(--z,1));white-space:nowrap;min-height:34px;font-family:Lora,"Noto Serif Hebrew",Georgia,serif}
+.fsc em{font-style:normal;color:var(--mut);font-size:.88em}.fsc .more{color:var(--mut);font-weight:400}.fsc svg.i{width:15px;height:15px}
+.fsc.on{background:var(--acc);color:light-dark(#fff,#2e2218)}.fsc.on em,.fsc.on .more{color:inherit;opacity:.8}.fsc.up{padding:6px 8px}.fsc.dover{outline:2px dashed var(--acc);outline-offset:2px}
+.fsh{color:var(--mut);font-size:calc(13px*var(--z,1));white-space:nowrap;flex:none}
 /* цвета интерфейса */
 :root[data-pal=graphite]{--bg:light-dark(#eef0f3,#2b2f36);--card:light-dark(#fff,#363b44);--bg2:light-dark(#e6e9ee,#40464f);--line:light-dark(#dfe3e9,#4a505a);--ink:light-dark(#1d2128,#eef0f3);--mut:light-dark(#6b7280,#aab1bc);--acc:light-dark(#3b4250,#c9d1dc);--accs:light-dark(#e3e7ee,#4a5160)}
 :root[data-pal=ocean]{--bg:light-dark(#eaf2f8,#1f2a33);--card:light-dark(#fbfdff,#28343f);--bg2:light-dark(#dde9f2,#31404c);--line:light-dark(#d3e1ec,#3a4a57);--ink:light-dark(#142231,#e9f1f7);--mut:light-dark(#5f7488,#a6b8c7);--acc:light-dark(#1f6fb2,#7fb6e6);--accs:light-dark(#d9e8f5,#33475a)}
@@ -667,7 +677,7 @@ function quickAdd(){
   const dd=r.day!=null?r.day:(S.qDay!==undefined?S.qDay:null),fp=r.proj||S.qProj,fn=fp&&byId(nodes,fp);
   c.push(`<span class="chip${dd!=null?' on':''}">${ic('cal')}${dd!=null?esc(dayLbl(dd)):'Дата'}</span>`);
   if(r.time)c.push(`<span class="chip on">${ic('clock')}${esc(r.time)}</span>`);
-  c.push(fn?`<span class="chip on">${nodeIcon(fn)}${esc(fn.name)}${!r.proj?`<button class="chx" data-act="qNoF" aria-label="Во Входящие">×</button>`:''}</span>`:`<span class="chip">${ic('inbox')}Входящие</span>`);
+  c.push(fn?`<button class="chip on" data-act="qPickF">${nodeIcon(fn)}${esc(fn.name)}${ic('chev')}</button>`:`<button class="chip" data-act="qPickF">${ic('inbox')}Входящие${ic('chev')}</button>`);
   c.push(`<span class="chip${r.place?' on':''}">${ic('pin')}${r.place?esc(byId(places,r.place).name):'Место'}</span>`);
   if(r.repeat)c.push(`<span class="chip on">${ic('rep')}${esc(r.repeat)}</span>`);
   r.labels.forEach(l=>c.push(`<span class="chip on">${ic('tag')}${esc(l)}</span>`));
@@ -862,37 +872,51 @@ function bScope(){if(S.bf==='inbox')return t=>!t.proj;if(!S.bf)return ()=>true;c
 function treeHtml(fid){const walk=(pid,d)=>sortN(kids(pid)).map(n=>{const open=S.topen[n.id],all=deepTasks(n.id),cnt=all.filter(t=>!t.done).length,hasK=kids(n.id).length;
   return `<div class="trow tf${S.bf===n.id?' on':''}" style="--d:${d}" data-act="bf" data-v="${esc(n.id)}" data-tf="${esc(n.id)}">${hasK?`<span class="chev${open?' o':''}" data-act="tfold" data-v="${esc(n.id)}">${ic('chev')}</span>`:'<span class="chev"></span>'}${nodeIcon(n)}<span class="nm" dir="auto">${esc(n.name)}</span>${all.length?pbar(all.length-cnt,all.length):''}<span class="cnt">${cnt||''}</span></div>`+(hasK&&open?walk(n.id,d+1):'')}).join('');
  const f=byId(nodes,fid),inner=walk(fid,0);return `<div class="trow tall${S.bf===fid?' on':''}" data-act="bf" data-v="${esc(fid)}" data-tf="${esc(fid)}" style="--d:0">${nodeIcon(f)}<span class="nm">Все задачи «${esc(f.name)}»</span><span class="cnt">${deepTasks(fid).filter(t=>!t.done).length||''}</span></div>`+inner+`<div class="trow tadd" data-act="mkSheet" data-v="folder:${esc(fid)}" style="--d:0"><span class="chev">${ic('plus')}</span><span class="nm">Новая подпапка</span></div>`}
-function renderTree(){const p=$('#ktree');if(!p)return;const ch=document.querySelector('.board .kchips');if(ch)p.style.top=(ch.offsetTop+ch.offsetHeight-4)+'px';p.hidden=!S.tree;p.innerHTML=S.tree?treeHtml(S.tree):'';document.querySelectorAll('.kc2[data-folder]').forEach(b=>b.classList.toggle('open',b.dataset.folder===S.tree))}
+function renderTree(){const p=$('#ktree');if(!p)return;const ch=document.querySelector('.board .fw');if(ch)p.style.top=(ch.offsetTop+ch.offsetHeight-2)+'px';p.hidden=!S.tree;p.innerHTML=S.tree?treeHtml(S.tree):'';0}
 V.board=function(){
  setHead('Доска',today.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}));
  const tops=sortN(nodes.filter(n=>!n.parent&&n.type==='folder')),inS=bScope(),all=tasks.filter(t=>!t.parent&&inS(t));
  const selTop=S.bf&&S.bf!=='inbox'?topOf(S.bf):null,selN=S.bf&&S.bf!=='inbox'&&byId(nodes,S.bf);
- const chips=`<div class="kchips">
-  <button class="kc2${!S.bf?' on':''}" data-act="bf" data-v="">Все</button>
-  <button class="kc2${S.bf==='inbox'?' on':''}" data-act="bf" data-v="inbox" data-inbox="1">${ic('inbox')}Входящие</button>
-  ${tops.map(n=>`<button class="kc2 kf${selTop&&selTop.id===n.id?' on':''}${S.tree===n.id?' open':''}" data-act="ftree" data-v="${esc(n.id)}" data-folder="${esc(n.id)}">${nodeIcon(n)}<span dir="auto">${esc(n.name)}${selTop&&selTop.id===n.id&&selN.id!==n.id?' › '+esc(selN.name):''}</span>${ic('chev')}</button>`).join('')}</div>`;
+ const fsel=!S.bf?'':S.bf==='inbox'?'inbox':(selTop?selTop.id:'');
+ const fitem=(k,inner,attrs)=>`<button class="fwi${k===fsel?' on':''}" data-act="fwTab" data-v="${esc(k)}" data-fw="${esc(k)}" ${attrs}>${inner}</button>`;
+ const chips=`<div class="kwheel fw"><i class="kfade l"></i><i class="kfade r"></i><div class="ktabs fwt">${fitem('','Все','')}${fitem('inbox',ic('inbox')+'Входящие','data-inbox="1"')}${tops.map(n=>fitem(n.id,nodeIcon(n)+`<span class="fn" dir="auto">${esc(n.name)}</span>`,`data-folder="${esc(n.id)}"`)).join('')}</div></div>`;
  const vis=COLS.filter(c=>c.k!=='late'||all.some(t=>c.f(t)&&!t.done));if(!vis.some(c=>c.k===S.col))S.col='d0';
  const tabs=`<div class="kwheel"><i class="kfade l"></i><i class="kfade r"></i><div class="ktabs">${vis.map(c=>`<button class="ktab${c.k===S.col?' on':''}${c.k==='late'?' red':''}" data-act="colTab" data-v="${c.k}" data-col="${c.k}">${c.t}<span>${all.filter(t=>c.f(t)&&!t.done).length}</span></button>`).join('')}</div></div>`;
  const c=COLS.find(x=>x.k===S.col),open=sortT(all.filter(t=>c.f(t)&&!t.done)),done=c.k==='late'?[]:all.filter(t=>c.f(t)&&t.done);
  const body=`<div class="cbody1">${open.map(kCard).join('')||`<div class="cempty">Пусто. Удерживайте карточку и бросьте на вкладку даты или в папку.</div>`}
   ${c.drop?`<button class="kadd" data-act="colAdd" data-v="${c.k}">+ Добавить карточку</button>`:''}
   ${done.length?`<button class="kdn" data-act="bdone" data-v="${c.k}">${S.bdone[c.k]?'Скрыть':'Показать'} выполненные (${done.length})</button>${S.bdone[c.k]?done.map(kCard).join(''):''}`:''}</div>`;
- return `<div class="board">${tabs}${chips}<div class="ktree" id="ktree" hidden></div>${body}</div>`};
+ return `<div class="board">${tabs}${chips}${fStruct()}<div class="ktree" id="ktree" hidden></div>${body}</div>`};
+function fStruct(){const cur=S.bf&&S.bf!=='inbox'&&byId(nodes,S.bf);if(!cur)return '<div class="fstruct" hidden></div>';
+ let base=cur,list=sortN(kids(cur.id));if(!list.length&&cur.parent){base=byId(nodes,cur.parent);list=sortN(kids(base.id))}
+ const chip=n=>{const a=deepTasks(n.id),dn=a.filter(t=>t.done).length,k=kids(n.id).length;return `<button class="fsc${n.id===S.bf?' on':''}" data-act="bf" data-v="${esc(n.id)}" data-folder="${esc(n.id)}">${nodeIcon(n)}<span dir="auto">${esc(n.name)}</span>${a.length?`<em>${dn}/${a.length}</em>`:''}${k?'<b class="more">›</b>':''}</button>`};
+ const up=cur.parent?`<button class="fsc up" data-act="bf" data-v="${esc(cur.parent===base.id&&base!==cur?(base.parent||base.id):cur.parent)}" aria-label="Вверх">${ic('back')}</button>`:'';
+ const head=base!==cur||cur.parent?`<span class="fsh" dir="auto">${esc(base.name)}:</span>`:'';
+ if(!list.length&&!up)return '<div class="fstruct" hidden></div>';
+ return `<div class="fstruct">${up}${head}${list.map(chip).join('')||'<span class="fsh">Подпапок нет</span>'}</div>`}
 function boardBodyOnly(){const tmp=document.createElement('div');tmp.innerHTML=V.board();const nb=tmp.querySelector('.cbody1'),ob=document.querySelector('.cbody1');if(nb&&ob)ob.replaceWith(nb);
+ const ns=tmp.querySelector('.fstruct'),os=document.querySelector('.board .fstruct');if(ns&&os)os.replaceWith(ns);
+ tmp.querySelectorAll('.kwheel .ktab').forEach(b=>{const o=document.querySelector(`.kwheel .ktab[data-col="${b.dataset.col}"] span`);if(o)o.textContent=b.querySelector('span').textContent});
+ const fs=!S.bf?'':S.bf==='inbox'?'inbox':(topOf(S.bf)||{}).id||'';document.querySelectorAll('.fw .fwi').forEach(b=>b.classList.toggle('on',b.dataset.fw===fs));
  document.querySelectorAll('.kwheel .ktab').forEach(b=>b.classList.toggle('on',b.dataset.col===S.col));try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}}
-function initBoard(){renderTree();const w=document.querySelector('.ktabs');if(!w)return;
+function makeWheel(w,sel,isOn,keyOf,onPick){if(!w)return;
+ const its=()=>[...w.querySelectorAll(sel)];
+ const pad=()=>{const a=its();if(!a.length)return;w.style.setProperty('padding-left',Math.max(0,w.clientWidth/2-a[0].offsetWidth/2)+'px','important');w.style.setProperty('padding-right',Math.max(0,w.clientWidth/2-a[a.length-1].offsetWidth/2)+'px','important')};
  const center=el=>el.offsetLeft+el.offsetWidth/2-w.clientWidth/2;
- const paint=()=>{const c=w.scrollLeft+w.clientWidth/2,h=w.clientWidth/2||1;w.querySelectorAll('.ktab').forEach(b=>{const d=Math.max(-1.2,Math.min(1.2,(b.offsetLeft+b.offsetWidth/2-c)/h));
+ const paint=()=>{const c=w.scrollLeft+w.clientWidth/2,h=w.clientWidth/2||1;its().forEach(b=>{const d=Math.max(-1.2,Math.min(1.2,(b.offsetLeft+b.offsetWidth/2-c)/h));
   b.style.transform=`perspective(420px) rotateY(${d*-48}deg) scale(${1-Math.abs(d)*.2})`;b.style.opacity=String(1-Math.min(.7,Math.abs(d)*.6));b.classList.toggle('ctr',Math.abs(d)<.18)})};
- const place=()=>{const on=w.querySelector('.ktab.on');if(on&&w.isConnected){w.scrollLeft=center(on);paint()}};place();requestAnimationFrame(()=>requestAnimationFrame(place));try{document.fonts&&document.fonts.ready.then(place)}catch(e){}setTimeout(place,350);
+ const place=()=>{if(!w.isConnected)return;pad();const on=its().find(isOn);if(on){w.scrollLeft=center(on)}paint()};place();requestAnimationFrame(()=>requestAnimationFrame(place));try{document.fonts&&document.fonts.ready.then(place)}catch(e){}setTimeout(place,350);
  let raf=0,tm=0,touching=false;
- const commit=()=>{if(touching||kdrag)return;const c=w.scrollLeft+w.clientWidth/2;let best=null,bd=1e9;w.querySelectorAll('.ktab').forEach(b=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-c);if(d<bd){bd=d;best=b}});
-  if(best&&best.dataset.col!==S.col){S.col=best.dataset.col;boardBodyOnly()}};
+ const commit=()=>{if(touching||kdrag||!w.isConnected)return;const c=w.scrollLeft+w.clientWidth/2;let best=null,bd=1e9;its().forEach(b=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-c);if(d<bd){bd=d;best=b}});
+  if(best&&!isOn(best))onPick(keyOf(best))};
  w.addEventListener('touchstart',()=>{touching=true;clearTimeout(tm)},{passive:true});
  const rel=()=>{touching=false;clearTimeout(tm);tm=setTimeout(commit,220)};w.addEventListener('touchend',rel,{passive:true});w.addEventListener('touchcancel',rel,{passive:true});
  w.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint);clearTimeout(tm);if(!touching)tm=setTimeout(commit,220)},{passive:true});
  w.addEventListener('scrollend',()=>{clearTimeout(tm);tm=setTimeout(commit,60)});
  w._center=el=>{try{w.scrollTo({left:center(el),behavior:'smooth'})}catch(e){w.scrollLeft=center(el)}}}
+function initBoard(){renderTree();
+ makeWheel(document.querySelector('.kwheel:not(.fw) .ktabs'),'.ktab',b=>b.dataset.col===S.col,b=>b.dataset.col,k=>{S.col=k;boardBodyOnly()});
+ makeWheel(document.querySelector('.fw .ktabs'),'.fwi',b=>b.classList.contains('on'),b=>b.dataset.fw,k=>{S.bf=k;S.tree=null;boardBodyOnly();renderTree()})}
 /* перенос карточек: на вкладку даты, во Входящие или в проект (папка раскрывается при наведении) */
 let klp=null,kdrag=null,khov=null,khovT=0;
 function kStart(x,y,target){if(S.view!=='board'||$('#sheet').classList.contains('on')||!target.closest)return;const cd=target.closest('.kc');if(!cd||target.closest('.kchk'))return;
@@ -911,15 +935,19 @@ function moveGhost(){const d=kdrag;d.g.style.transform=`translate(${d.x-d.ar.lef
 function dropAt(){const el=document.elementFromPoint(kdrag.x,kdrag.y);if(!el)return null;
  const tab=el.closest('.ktab'),pr=el.closest('[data-proj]'),fo=el.closest('[data-folder],[data-tf]'),ib=el.closest('[data-inbox]');
  if(pr)return{el:pr,type:'proj',id:pr.dataset.proj};if(ib)return{el:ib,type:'inbox'};if(tab)return{el:tab,type:'col',k:tab.dataset.col};if(fo)return{el:fo,type:'folder',id:fo.dataset.folder||fo.dataset.tf};return null}
-function hiDrop(){const t=dropAt();document.querySelectorAll('.dover').forEach(x=>x.classList.remove('dover'));
+let fwAuto=0;
+function fwEdge(){const w=document.querySelector('.fw .ktabs');if(!kdrag||!w){clearInterval(fwAuto);fwAuto=0;return}const r=w.getBoundingClientRect();
+ const dir=kdrag.y>=r.top-10&&kdrag.y<=r.bottom+10?(kdrag.x<r.left+56?-1:kdrag.x>r.right-56?1:0):0;
+ if(dir&&!fwAuto)fwAuto=setInterval(()=>{const w2=document.querySelector('.fw .ktabs');if(!kdrag||!w2){clearInterval(fwAuto);fwAuto=0;return}const r2=w2.getBoundingClientRect(),d2=kdrag.y>=r2.top-10&&kdrag.y<=r2.bottom+10?(kdrag.x<r2.left+56?-1:kdrag.x>r2.right-56?1:0):0;if(!d2){clearInterval(fwAuto);fwAuto=0;return}w2.scrollLeft+=d2*7;hiDrop()},30)}
+function hiDrop(){const t=dropAt();fwEdge();document.querySelectorAll('.dover').forEach(x=>x.classList.remove('dover'));
  if(t&&!(t.type==='col'&&!COLS.find(c=>c.k===t.k).drop))t.el.classList.add('dover');
- const key=t&&t.type==='folder'?t.id:null;if(key!==khov){clearTimeout(khovT);khov=key;if(key)khovT=setTimeout(()=>{if(byId(nodes,key)&&!byId(nodes,key).parent){S.tree=key}else S.topen[key]=true;renderTree()},350)}}
+ const key=t&&t.type==='folder'?t.id:null;if(key!==khov){clearTimeout(khovT);khov=key;if(key)khovT=setTimeout(()=>{const n=byId(nodes,key);if(!n)return;const r=topOf(key);if(!kids(key).length&&n.parent===null&&!kids(r.id).length)return;S.tree=r.id;let c=n;while(c){S.topen[c.id]=true;c=c.parent&&byId(nodes,c.parent)}renderTree()},450)}}
 let pressEl=null,pressPt=null;
 document.addEventListener('pointerdown',e=>{const k=e.target.closest('.kw');if(!k||e.target.closest('.kchk'))return;pressEl=k;pressPt={x:e.clientX,y:e.clientY};k.classList.add('press')},true);
 document.addEventListener('pointermove',e=>{if(pressEl&&pressPt&&Math.hypot(e.clientX-pressPt.x,e.clientY-pressPt.y)>8){pressEl.classList.remove('press');pressEl=null}},true);
 const unpress=()=>{if(pressEl){const p=pressEl;setTimeout(()=>p.classList.remove('press'),120);pressEl=null}};
 document.addEventListener('pointerup',unpress,true);document.addEventListener('pointercancel',unpress,true);
-function endK(){if(klp){clearTimeout(klp.tm);klp=null}if(!kdrag)return;clearTimeout(khovT);khov=null;const d=kdrag,tg=dropAt();kdrag=null;d.g.remove();document.body.classList.remove('kdragging');swallow=true;setTimeout(()=>swallow=false,400);
+function endK(){if(klp){clearTimeout(klp.tm);klp=null}if(!kdrag)return;clearTimeout(khovT);khov=null;const d=kdrag,tg=dropAt();S.tree=null;kdrag=null;d.g.remove();document.body.classList.remove('kdragging');swallow=true;setTimeout(()=>swallow=false,400);
  const t=byId(tasks,d.id);if(!t){render();return}
  const setProj=p=>{const prev=t.proj;t.proj=p;tasks.forEach(x=>{if(x.parent===t.id)x.proj=p});S.tree=null;render();showUndo('Перенесено: '+(p?byId(nodes,p).name:'Входящие'),()=>{t.proj=prev;tasks.forEach(x=>{if(x.parent===t.id)x.proj=prev});render()})};
  if(tg&&tg.type==='proj'&&tg.id!==t.proj)return setProj(tg.id);
@@ -931,7 +959,7 @@ document.addEventListener('click',e=>{if(swallow&&e.target.closest('.kc')){e.sto
 /* свайп между экранами: экран идёт за пальцем */
 const TABS=['board','projects','fav','notes','places'];let scr=null;
 const mainEl=document.getElementById('main');
-function swStart(x,y,target){if(!TABS.includes(S.view)||$('#sheet').classList.contains('on')||$('#dlg').classList.contains('on')||target.closest('.kchips,.ktabs,.ktree,.map,input,textarea,select'))return;scr={x,y,t:Date.now(),lock:null,dx:0}}
+function swStart(x,y,target){if(!TABS.includes(S.view)||$('#sheet').classList.contains('on')||$('#dlg').classList.contains('on')||target.closest('.kchips,.ktabs,.ktree,.fstruct,.map,input,textarea,select'))return;scr={x,y,t:Date.now(),lock:null,dx:0}}
 function swMove(x,y,e){if(!scr||kdrag||ldrag)return;const dx=x-scr.x,dy=y-scr.y;
  if(!scr.lock){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3){scr.lock='x';if(klp){clearTimeout(klp.tm);klp=null}if(pressEl){pressEl.classList.remove('press');pressEl=null}}else if(Math.abs(dy)>12){scr=null;return}else return}
  if(e&&e.cancelable)e.preventDefault();const i=TABS.indexOf(S.view),edge=(dx>0&&i===0)||(dx<0&&i===TABS.length-1),v=edge?dx/4:dx;
@@ -1135,7 +1163,7 @@ function act(a,el){
    if(t.done&&t.repeat&&t.day!=null){t.done=false;t.day+=repDays(t.repeat);showUndo('Повтор перенесён: '+dayLbl(t.day),()=>{Object.assign(t,snap);refreshAll()})}
    else if(t.done)showUndo('Выполнено: '+t.title,()=>{Object.assign(t,snap);refreshAll()});else hideUndo();refresh();break}
   case 'open':detail(id);break;
-  case 'close':{const k=$('#sheet').dataset.kind;if(k==='place'&&S.peFor){const f=S.peFor;S.peFor=null;S.pe=null;if(f==='rm')remindSheet();else pickPlace(f);break}if(k==='dict'&&S.dictFrom==='qa'){quickAdd();break}if(k==='pick'&&byId(tasks,S.pickFor)){detail(S.pickFor);break}closeSheet();break}
+  case 'close':{const k=$('#sheet').dataset.kind;if(k==='place'&&S.peFor){const f=S.peFor;S.peFor=null;S.pe=null;if(f==='rm')remindSheet();else pickPlace(f);break}if(k==='dict'&&S.dictFrom==='qa'){quickAdd();break}if(k==='qf'){quickAdd();break}if(k==='pick'&&byId(tasks,S.pickFor)){detail(S.pickFor);break}closeSheet();break}
   case 'mic':if(!D)return;if(D.active()){D.stop().catch(()=>{})}else{D.start({language:S.lang}).catch(e=>{if(e?.code==='unavailable')toast(S.lang==='he'?'Иврит пока недоступен для диктовки':'Голосовой ввод недоступен');else if(e?.code==='not_granted')toast('Микрофон не разрешён')})}break;
   case 'dict':S.dictFrom=v||'';dictSheet();break;
   case 'lang':S.lang=S.lang==='ru'?'he':'ru';if(D&&D.active())D.stop().catch(()=>{});el.textContent=S.lang==='ru'?'RU':'עב';toast(S.lang==='ru'?'Речь: русский + перевод слов':'Речь: иврит, текст справа налево');break;
@@ -1157,6 +1185,9 @@ function act(a,el){
   case 'proj':{const n=byId(nodes,el.dataset.n);openLocked(n,()=>go('folder',n.id));break}
   case 'qa':S.qDay=undefined;S.qProj=qTarget();quickAdd();break;
   case 'qNoF':S.qProj=null;S.qpc&&S.qpc();break;
+  case 'qPickF':{const cur=parse(S.qdraft||'').proj||S.qProj||'';const walk=(pid,d)=>sortN(kids(pid)).map(n=>`<button class="row qf" style="padding-inline-start:${12+d*22}px" data-act="qSetF" data-v="${esc(n.id)}"><span class="k">${nodeIcon(n)}</span><span class="v" dir="auto">${esc(n.name)}</span>${n.id===cur?`<span class="r">${ic('check')}</span>`:''}</button>`+walk(n.id,d+1)).join('');
+   openSheet('Куда добавить',`<button class="row qf" data-act="qSetF" data-v=""><span class="k">${ic('inbox')}</span><span class="v">Входящие</span>${!cur?`<span class="r">${ic('check')}</span>`:''}</button>`+walk(null,0));$('#sheet').dataset.kind='qf';break}
+  case 'qSetF':S.qProj=v||null;S.qdraft=(S.qdraft||'').replace(/(^|\s)#\S+/g,'$1').replace(/\s{2,}/g,' ');quickAdd();break;
   case 'nodeMenu':nodeMenu(v);break;
   case 'noteMenu':noteMenu(v);break;
   case 'crumbHome':go('projects');break;
@@ -1218,8 +1249,9 @@ function act(a,el){
   case 'neDel':delNode(v);break;
   case 'bf':S.bf=v;S.tree=null;render();break;
   case 'ftree':S.tree=S.tree===v?null:v;renderTree();break;
+  case 'fwTab':{const w=document.querySelector('.fw .ktabs');if(w&&w._center&&!el.classList.contains('on'))w._center(el);break}
   case 'tfold':S.topen[v]=!S.topen[v];renderTree();break;
-  case 'colTab':{const w=document.querySelector('.ktabs');S.col=v;if(w&&w._center&&w.scrollTo){w._center(el);boardBodyOnly()}else render();break}
+  case 'colTab':{const w=document.querySelector('.kwheel:not(.fw) .ktabs');S.col=v;if(w&&w._center&&w.scrollTo){w._center(el);boardBodyOnly()}else render();break}
   case 'bdone':S.bdone[v]=!S.bdone[v];render();break;
   case 'colAdd':{const c=COLS.find(k=>k.k===v);S.qDay=c.drop({day:null});S.qProj=qTarget();quickAdd();break}
   case 'flt':go('filter',v);break;
