@@ -351,6 +351,10 @@ header h1{white-space:normal!important;overflow:visible!important;text-overflow:
 .map{background:var(--bg2)}#plMap,#peMap{z-index:0}.leaflet-container{font:inherit}
 .trow.tadd{color:var(--acc);font-size:14px}
 .kc,.kw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lghost{position:absolute;left:0;top:0;z-index:20;pointer-events:none;background:var(--card);border-radius:14px;box-shadow:0 16px 36px #0004;opacity:.95}
+.node.dover,.sw.dover{outline:2px dashed var(--acc);outline-offset:-3px;background:var(--accs)!important}
+.crumb.dover{outline:2px dashed var(--acc);background:var(--accs)}
+#main .node,#main .sw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -818,19 +822,7 @@ function placeSheet(pid){const ex=pid&&byId(places,pid);
  $('#peL').oninput=e=>{const v=e.target.value.trim(),ll=parseLL(v);if(ll){P.lat=ll.lat;P.lng=ll.lng;$('#peLs').innerHTML='<span class=llok>✓ Координаты: '+ll.lat.toFixed(5)+', '+ll.lng.toFixed(5)+'</span>'}else{delete P.lat;delete P.lng;$('#peLs').innerHTML=v?(/goo\.gl|waze\.com\/ul\/h/.test(v)?'<span class=llbad>Короткую ссылку не распознать. Откройте её и скопируйте полную ссылку или координаты.</span>':'<span class=llbad>Не нашёл координаты в тексте</span>'):''}$('#peNav').innerHTML=navBtns(P)};$('#peA').oninput=e=>P.addr=e.target.value}
 /* фото */
 function showPhoto(url){$('#vimg').src=url;$('#viewer').classList.add('on')}
-/* перетаскивание задач в проекте (удержание) */
-let lp=null,drag=null;
-document.addEventListener('pointerdown',e=>{lastPt={x:e.clientX,y:e.clientY};if(S.view!=='project'||$('#sheet').classList.contains('on'))return;
- const w=e.target.closest('#main .sw');if(!w||e.target.closest('.chk'))return;const t=byId(tasks,w.dataset.sw);if(!t||t.parent||t.done)return;
- lp={x:e.clientX,y:e.clientY,tm:setTimeout(()=>{lp=null;sw=null;drag={w,y0:e.clientY,y:e.clientY,id:t.id};w.classList.add('lift');try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},450)}},true);
-document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.tm);lp=null}
- if(drag){e.preventDefault();drag.y=e.clientY;drag.w.style.transform=`translateY(${e.clientY-drag.y0}px)`}},true);
-document.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
-function endDrag(){if(lp){clearTimeout(lp.tm);lp=null}if(!drag)return;const d=drag;drag=null;swallow=true;setTimeout(()=>swallow=false,400);
- const rows=[...document.querySelectorAll('#main .sw')].filter(r=>{const x=byId(tasks,r.dataset.sw);return x&&!x.parent&&!x.done&&r!==d.w});
- let pos=rows.filter(r=>{const b=r.getBoundingClientRect();return b.top+b.height/2<d.y}).length;
- const ids=rows.map(r=>r.dataset.sw);ids.splice(pos,0,d.id);ids.forEach((id,i)=>byId(tasks,id).ord=i);render();toast('Порядок изменён')}
-document.addEventListener('pointerup',endDrag,true);document.addEventListener('pointercancel',endDrag,true);
+
 /* ===== Доска (вариант B): вкладки дат, папки с деревом, перенос карточек ===== */
 const COLS=[
  {k:'d0',t:'Сегодня',f:t=>t.day===0,drop:()=>0},
@@ -931,7 +923,7 @@ document.addEventListener('click',e=>{if(swallow&&e.target.closest('.kc')){e.sto
 const TABS=['board','projects','fav','notes','places'];let scr=null;
 const mainEl=document.getElementById('main');
 function swStart(x,y,target){if(!TABS.includes(S.view)||$('#sheet').classList.contains('on')||$('#dlg').classList.contains('on')||target.closest('.kchips,.ktabs,.ktree,.map,input,textarea,select'))return;scr={x,y,t:Date.now(),lock:null,dx:0}}
-function swMove(x,y,e){if(!scr||kdrag)return;const dx=x-scr.x,dy=y-scr.y;
+function swMove(x,y,e){if(!scr||kdrag||ldrag)return;const dx=x-scr.x,dy=y-scr.y;
  if(!scr.lock){if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.3){scr.lock='x';if(klp){clearTimeout(klp.tm);klp=null}if(pressEl){pressEl.classList.remove('press');pressEl=null}}else if(Math.abs(dy)>12){scr=null;return}else return}
  if(e&&e.cancelable)e.preventDefault();const i=TABS.indexOf(S.view),edge=(dx>0&&i===0)||(dx<0&&i===TABS.length-1),v=edge?dx/4:dx;
  mainEl.style.transition='none';mainEl.style.transform=`translateX(${v}px)`;mainEl.style.opacity=String(1-Math.min(.45,Math.abs(v)/700));scr.dx=dx}
@@ -1074,6 +1066,48 @@ function restoreTrash(eid){const i=S.trash.findIndex(e=>e.id===eid);if(i<0)retur
 function trashNote(id){const n=byId(notes,id);if(!n)return;notes.splice(notes.indexOf(n),1);const e={id:nid(),type:'note',name:n.title||'Без названия',notes:[n],when:Date.now()};S.trash.unshift(e);return e}
 function openLocked(n,fn){if(!n.lock)return fn();askDlg('🔒 '+n.name,'Папка заблокирована.',fn,'Открыть',false)}
 addEventListener('resize',()=>requestAnimationFrame(fitNav));try{document.fonts&&document.fonts.ready.then(fitNav)}catch(e){}setTimeout(fitNav,400);
+/* перенос строк в списках (Обзор, папка, проект, заметки): удержание и бросок на папку, проект или «крошку» */
+const LVIEWS=['projects','folder','project','fav','notes','filter'];
+let lpL=null,ldrag=null,lhovT=0,lhov=null,lauto=0;
+function lItem(row){if(row.classList.contains('sw'))return{kind:'task',id:row.dataset.sw};const nb=row.querySelector('.nb');if(!nb)return null;
+ const a=nb.dataset.act;if(a==='openNote')return{kind:'note',id:nb.dataset.n};if(a==='gofolder'||a==='proj')return{kind:'node',id:nb.dataset.n};return null}
+function lStart(x,y,target){if(!LVIEWS.includes(S.view)||$('#sheet').classList.contains('on')||!target.closest)return;
+ if(target.closest('.x,.chev,.chk,.crumb,input,textarea'))return;const row=target.closest('#main .node,#main .sw');if(!row)return;const it=lItem(row);if(!it)return;
+ lpL={x,y,tm:setTimeout(()=>{lpL=null;try{scr=null}catch(_){}const ar=$('#app').getBoundingClientRect(),r=row.getBoundingClientRect(),g=row.cloneNode(true);
+  g.classList.add('lghost');g.style.width=r.width+'px';$('#app').appendChild(g);row.classList.add('kgone');document.body.classList.add('kdragging');
+  ldrag={...it,g,ox:x-r.left,oy:y-r.top,ar,x,y};lMoveG();try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}lauto=setInterval(lAuto,30)},420)}}
+function lMoveG(){const d=ldrag;d.g.style.transform=`translate(${d.x-d.ar.left-d.ox}px,${d.y-d.ar.top-d.oy}px) scale(.96)`}
+function lAuto(){if(!ldrag)return;const m=$('#main'),r=m.getBoundingClientRect();if(ldrag.y<r.top+70)m.scrollTop-=10;else if(ldrag.y>r.bottom-150)m.scrollTop+=10}
+function lTarget(){const el=document.elementFromPoint(ldrag.x,ldrag.y);if(!el||!el.closest)return null;
+ const cr=el.closest('.crumb');if(cr)return cr.dataset.act==='crumbHome'?{type:'root',el:cr}:{type:'folder',id:cr.dataset.n,el:cr};
+ const nb=el.closest('#main .nb');if(nb&&nb.dataset.act==='gofolder')return{type:'folder',id:nb.dataset.n,el:nb.closest('.node')};
+ if(nb&&nb.dataset.act==='proj')return{type:'proj',id:nb.dataset.n,el:nb.closest('.node')};
+ const tr=el.closest('#main .sw');if(tr&&ldrag.kind==='task'&&S.view==='project')return{type:'task',id:tr.dataset.sw,el:tr};return null}
+function lValid(t){const d=ldrag;if(!t)return false;
+ if(d.kind==='node'){const n=byId(nodes,d.id);if(t.type==='proj'||t.type==='task')return false;const to=t.type==='root'?null:t.id;if(to===n.parent)return false;if(to&&(to===n.id||descOf(n.id).includes(to)))return false;return true}
+ if(d.kind==='note'){const n=byId(notes,d.id);if(t.type==='task')return false;return (t.type==='root'?null:t.id)!==n.folder}
+ const k=byId(tasks,d.id);if(t.type==='task')return t.id!==k.id&&byId(tasks,t.id).proj===k.proj;return (t.type==='root'?null:t.id)!==k.proj}
+function lMove(x,y,e){if(lpL&&Math.hypot(x-lpL.x,y-lpL.y)>10){clearTimeout(lpL.tm);lpL=null}if(!ldrag)return;if(e&&e.cancelable)e.preventDefault();ldrag.x=x;ldrag.y=y;lMoveG();
+ const t=lTarget();document.querySelectorAll('.dover').forEach(z=>z.classList.remove('dover'));if(lValid(t))t.el.classList.add('dover');
+ const key=t&&t.type==='folder'&&S.view==='projects'?t.id:null;if(key!==lhov){clearTimeout(lhovT);lhov=key;if(key){const n=byId(nodes,key);if(n&&!n.open)lhovT=setTimeout(()=>{n.open=true;render()},650)}}}
+function lEnd(){if(lpL){clearTimeout(lpL.tm);lpL=null}if(!ldrag)return;clearInterval(lauto);clearTimeout(lhovT);lhov=null;const d=ldrag,t=lTarget(),ok=lValid(t);ldrag=null;d.g.remove();document.body.classList.remove('kdragging');
+ document.querySelectorAll('.dover').forEach(z=>z.classList.remove('dover'));swallow=true;setTimeout(()=>swallow=false,400);
+ if(!ok){render();return}
+ const to=t.type==='root'||t.type==='task'?null:t.id,name=to&&byId(nodes,to)?byId(nodes,to).name:'Обзор';
+ if(d.kind==='node'){const n=byId(nodes,d.id),prev=n.parent;n.parent=to;if(to)byId(nodes,to).open=true;render();showUndo('«'+n.name+'» → '+name,()=>{n.parent=prev;render()});return}
+ if(d.kind==='note'){const n=byId(notes,d.id),prev=n.folder;n.folder=to;n.upd=Date.now();render();showUndo('«'+(n.title||'Заметка')+'» → '+(to?name:'без папки'),()=>{n.folder=prev;render()});return}
+ const k=byId(tasks,d.id);
+ if(t.type==='task'){const sib=tasks.filter(x=>x.proj===k.proj&&!x.parent&&!x.done&&x.id!==k.id).sort((a,b)=>(a.ord??(100+tasks.indexOf(a)))-(b.ord??(100+tasks.indexOf(b))));
+  const i=sib.findIndex(x=>x.id===t.id);sib.splice(i<0?sib.length:i,0,k);sib.forEach((x,j)=>x.ord=j);render();toast('Порядок изменён');return}
+ const prev=k.proj;k.proj=to;tasks.forEach(x=>{if(x.parent===k.id)x.proj=to});render();showUndo('«'+k.title+'» → '+(to?name:'Входящие'),()=>{k.proj=prev;tasks.forEach(x=>{if(x.parent===k.id)x.proj=prev});render()})}
+document.addEventListener('touchstart',e=>{if(e.touches.length===1)lStart(e.touches[0].clientX,e.touches[0].clientY,e.target);else if(lpL){clearTimeout(lpL.tm);lpL=null}},{passive:true,capture:true});
+document.addEventListener('touchmove',e=>{if((lpL||ldrag)&&e.touches.length)lMove(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false,capture:true});
+document.addEventListener('touchend',()=>lEnd(),true);document.addEventListener('touchcancel',()=>lEnd(),true);
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')lStart(e.clientX,e.clientY,e.target)},true);
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')lMove(e.clientX,e.clientY,e)},true);
+document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')lEnd()},true);
+document.addEventListener('click',e=>{if(swallow&&e.target.closest&&e.target.closest('#main .node,#main .sw')){e.stopPropagation();e.preventDefault();swallow=false}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#main .node,#main .sw'))e.preventDefault()},true);
 let D=null;
 try{window.claude?.use?.('dictation').then(d=>{if(!d)return;D=d;
  d.onPartial(({text})=>{const l=$('#live');if(l)l.textContent=text?(S.lang==='ru'?applyDict(text):text):''});
