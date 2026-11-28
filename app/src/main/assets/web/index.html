@@ -336,12 +336,12 @@ body.kdragging .fw .ktabs{scroll-snap-type:none!important}
 .kwheel .fwi.ctr,.kwheel .fwi.on{color:var(--ink);font-weight:700}.kwheel .fwi svg.i{width:16px;height:16px}.kwheel .fwi.dover{outline:2px dashed var(--acc);border-radius:10px;color:var(--acc)}
 .fstruct{flex:none;margin:0 12px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px;box-shadow:0 1px 3px #0000000d}
 .fstruct .fbody{max-height:34vh;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);padding-top:2px}
-.fr{display:flex;align-items:center;gap:6px;width:100%;min-height:38px;padding:0 10px 0 calc(4px + var(--d)*18px);border-radius:9px;text-align:start;cursor:pointer;font-size:calc(14.5px*var(--z,1));font-family:Lora,"Noto Serif Hebrew",Georgia,serif}
+.fr{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:0 10px 0 calc(4px + var(--d)*20px);border-radius:9px;text-align:start;cursor:pointer;font-size:calc(16.5px*var(--z,1));font-family:Lora,"Noto Serif Hebrew",Georgia,serif}
 .fr .fc{width:22px;height:30px;flex:none;display:grid;place-items:center;color:var(--mut)}.fr .fc svg{width:15px;height:15px;transition:transform .15s}.fr .fc.o svg{transform:rotate(90deg)}
-.fr .fi{display:grid;place-items:center;flex:none}.fr .fi svg.i{width:17px;height:17px}.fr .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
-.fr em{font-style:normal;color:var(--mut);font-size:.85em;flex:none}
+.fr .fi{display:grid;place-items:center;flex:none}.fr .fi svg.i{width:20px;height:20px}.fr .fsub{flex:none;display:inline-flex;align-items:center;gap:2px;color:var(--mut);font-size:.82em;min-width:2.4em;justify-content:flex-end}.fr .fsub svg.i{width:15px;height:15px}.fr.on .fsub{color:var(--acc)}.fr .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+.fr em{font-style:normal;color:var(--mut);font-size:.85em;flex:none;min-width:2.6em;text-align:end}.fr .pbar{flex:0 0 56px;height:6px}.fr .pbar.ph{visibility:hidden}.fr.on .pbar{background:color-mix(in srgb,var(--acc) 22%,transparent)}
 .fr.on{background:var(--accs);color:var(--acc);font-weight:600}.fr.on em{color:var(--acc)}
-.fr.froot{font-weight:700}.fr.file{color:var(--mut);font-size:calc(13.5px*var(--z,1))}.fr.file .fi{color:var(--mut)}
+.fr.froot{font-weight:700}.fr.file{color:var(--mut);font-size:calc(15.5px*var(--z,1))}.fr.file .fi{color:var(--mut)}
 .fr.dover{outline:2px dashed var(--acc);outline-offset:-2px;background:var(--accs)}
 /* цвета интерфейса */
 :root[data-pal=graphite]{--bg:light-dark(#eef0f3,#2b2f36);--card:light-dark(#fff,#363b44);--bg2:light-dark(#e6e9ee,#40464f);--line:light-dark(#dfe3e9,#4a505a);--ink:light-dark(#1d2128,#eef0f3);--mut:light-dark(#6b7280,#aab1bc);--acc:light-dark(#3b4250,#c9d1dc);--accs:light-dark(#e3e7ee,#4a5160)}
@@ -893,7 +893,7 @@ V.board=function(){
  return `<div class="board">${tabs}${chips}${fStruct()}<div class="ktree" id="ktree" hidden></div>${body}</div>`};
 function fStruct(){const cur=S.bf&&S.bf!=='inbox'&&byId(nodes,S.bf);if(!cur)return '<div class="fstruct" hidden></div>';
  const root=topOf(cur.id);let c=cur;while(c&&c.parent){S.topen[c.parent]=true;c=byId(nodes,c.parent)}
- const cnt=n=>{const a=deepTasks(n.id),dn=a.filter(t=>t.done).length;return a.length?`<em>${dn}/${a.length}</em>`:''};
+ const cnt=n=>{const a=deepTasks(n.id),dn=a.filter(t=>t.done).length,k=kids(n.id).length,sb=`<span class="fsub">${k?k+ic('folder0'):''}</span>`;return sb+(a.length?pbar(dn,a.length)+`<em>${dn}/${a.length}</em>`:'<span class="pbar ph"></span><em></em>')};
  const fileRows=(fid,d)=>sortNotes(notes.filter(x=>x.folder===fid)).map(x=>`<button class="fr file" style="--d:${d}" data-act="openNote" data-n="${esc(x.id)}"><span class="fc"></span><span class="fi">${ic('doc')}</span><span class="nm" dir="auto">${esc(x.title||'Без названия')}</span></button>`).join('');
  const walk=(pid,d)=>sortN(kids(pid)).map(n=>{const has=kids(n.id).length||notes.some(x=>x.folder===n.id),open=has&&S.topen[n.id];
   return `<div class="fr${n.id===S.bf?' on':''}" style="--d:${d}" data-act="bf" data-v="${esc(n.id)}" data-folder="${esc(n.id)}">${has?`<span class="fc${open?' o':''}" data-act="fsTog" data-v="${esc(n.id)}">${ic('chev')}</span>`:'<span class="fc"></span>'}<span class="fi">${nodeIcon(n)}</span><span class="nm" dir="auto">${esc(n.name)}</span>${cnt(n)}</div>`+(open?walk(n.id,d+1)+fileRows(n.id,d+1):'')}).join('');
