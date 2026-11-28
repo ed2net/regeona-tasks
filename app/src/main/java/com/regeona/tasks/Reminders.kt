@@ -51,7 +51,7 @@ object Reminders {
                 }
                 "g" -> {
                     if (fences.size < 95) {
-                        val radius = o.optDouble("r", 150.0).toFloat().coerceAtLeast(100f)
+                        val radius = o.optDouble("r", 150.0).toFloat().coerceIn(25f, 300f)
                         val transition = if (o.optBoolean("exit")) Geofence.GEOFENCE_TRANSITION_EXIT else Geofence.GEOFENCE_TRANSITION_ENTER
                         fences.add(
                             Geofence.Builder()
