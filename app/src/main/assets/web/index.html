@@ -117,6 +117,7 @@ nav button.on svg.i{stroke-width:2.4}
 .notes{width:100%;border:0;background:var(--bg2);border-radius:12px;padding:10px 12px;font:calc(15px*var(--z,1)) Inter,sans-serif;color:var(--ink);resize:none;min-height:60px;margin:8px 0}
 .lbl{font:700 calc(13px*var(--z,1)) Manrope,sans-serif;color:var(--mut);margin:14px 0 4px}
 .georow{display:flex;align-items:center;gap:12px}.georow input{flex:1;accent-color:var(--acc);height:32px}.georow b{min-width:4.2em;text-align:end;color:var(--acc)}
+.chip .chx{margin-inline-start:4px;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;background:color-mix(in srgb,currentColor 15%,transparent);font-size:15px;line-height:1}.chip .nic,.chip svg{flex:none}
 .seg{display:flex;background:var(--bg2);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;min-height:36px;border-radius:9px;font-size:calc(13px*var(--z,1));display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .seg button.on{background:var(--bg);font-weight:600;box-shadow:0 1px 3px #0002}
@@ -655,6 +656,7 @@ function parse(s){
  take(/(^|\s)@(\S+)/,m=>{const p=places.find(n=>n.name.toLowerCase().startsWith(m[2].toLowerCase()));if(p)r.place=p.id});
  r.labels=[];let lm;while((lm=r.title.match(/(^|\s)\+([\p{L}\d_-]+)/u))){r.labels.push(lm[2].toLowerCase());r.title=r.title.replace(lm[0],' ')}
  r.title=r.title.replace(/\s+/g,' ').trim();return r}
+function qTarget(){if(S.view==='folder'||S.view==='project')return S.proj;if(S.view==='board'&&S.bf&&S.bf!=='inbox'&&byId(nodes,S.bf))return S.bf;return null}
 function quickAdd(){
  openSheet('Новая задача',`<div class="qrow"><input class="qi" id="qi" dir="auto" autocomplete="off">${D?`<button class="chip on" style="flex:none" data-act="lang" aria-label="Язык речи">${S.lang==='ru'?'RU':'עב'}</button><button class="mic${D.active()?' on':''}" id="mic" data-act="mic" aria-label="Голосовой ввод">${ic('mic')}</button>`:''}</div>
  <div class="live" id="live"></div>
@@ -662,14 +664,15 @@ function quickAdd(){
  <div style="display:flex;justify-content:flex-end;align-items:center;margin-top:12px"><button class="link" data-act="dict" data-v="qa">${ic('book')} Словарь иврит→рус (${dict.length})</button></div>`,
  `<button class="btn g" data-act="close">Отмена</button><button class="btn" data-act="addTask">Добавить</button>`);
  const i=$('#qi'),pc=()=>{const r=parse(i.value),c=[];
-  c.push(`<span class="chip${r.day!=null?' on':''}">${ic('cal')}${r.day!=null?esc(dayLbl(r.day)):'Дата'}</span>`);
+  const dd=r.day!=null?r.day:(S.qDay!==undefined?S.qDay:null),fp=r.proj||S.qProj,fn=fp&&byId(nodes,fp);
+  c.push(`<span class="chip${dd!=null?' on':''}">${ic('cal')}${dd!=null?esc(dayLbl(dd)):'Дата'}</span>`);
   if(r.time)c.push(`<span class="chip on">${ic('clock')}${esc(r.time)}</span>`);
-  c.push(`<span class="chip${r.proj?' on':''}">${ic('hash')}${r.proj?esc(byId(nodes,r.proj).name):'Входящие'}</span>`);
+  c.push(fn?`<span class="chip on">${nodeIcon(fn)}${esc(fn.name)}${!r.proj?`<button class="chx" data-act="qNoF" aria-label="Во Входящие">×</button>`:''}</span>`:`<span class="chip">${ic('inbox')}Входящие</span>`);
   c.push(`<span class="chip${r.place?' on':''}">${ic('pin')}${r.place?esc(byId(places,r.place).name):'Место'}</span>`);
   if(r.repeat)c.push(`<span class="chip on">${ic('rep')}${esc(r.repeat)}</span>`);
   r.labels.forEach(l=>c.push(`<span class="chip on">${ic('tag')}${esc(l)}</span>`));
   $('#qc').innerHTML=c.join('')};
- i.value=S.qdraft;i.addEventListener('input',()=>{S.qdraft=i.value;pc()});i.addEventListener('keydown',e=>{if(e.key==='Enter')act('addTask')});pc();}
+ S.qpc=pc;i.value=S.qdraft;i.addEventListener('input',()=>{S.qdraft=i.value;pc()});i.addEventListener('keydown',e=>{if(e.key==='Enter')act('addTask')});pc();}
 
 function detail(id){
  const t=byId(tasks,id),subs=tasks.filter(s=>s.parent===id),p=byId(nodes,t.proj),pl=t.place&&byId(places,t.place);
@@ -1143,8 +1146,8 @@ function act(a,el){
   case 'sclear':S.q='';$('#sq').value='';renderSearch();break;
   case 'gofolder':{const n=byId(nodes,el.dataset.n);openLocked(n,()=>go('folder',n.id));break}
   case 'addTask':{const r=parse($('#qi').value);if(!r.title){toast('Введите название');return}
-   if((S.view==='project'||S.view==='folder')&&!r.proj)r.proj=S.proj;
-   tasks.push({id:nid(),title:r.title,proj:r.proj,day:r.day??(S.qDay!==undefined?S.qDay:(['today','board'].includes(S.view)?0:null)),time:r.time,pri:r.pri,place:r.place,repeat:r.repeat,labels:r.labels});S.qdraft='';S.qDay=undefined;if(D&&D.active())D.stop().catch(()=>{});closeSheet();render();toast('Задача добавлена');break}
+   if(!r.proj)r.proj=S.qProj||((S.view==='project'||S.view==='folder')?S.proj:null);
+   tasks.push({id:nid(),title:r.title,proj:r.proj,day:r.day??(S.qDay!==undefined?S.qDay:(['today','board'].includes(S.view)?0:null)),time:r.time,pri:r.pri,place:r.place,repeat:r.repeat,labels:r.labels});S.qdraft='';S.qDay=undefined;S.qProj=null;if(D&&D.active())D.stop().catch(()=>{});closeSheet();render();toast('Задача добавлена');break}
   case 'setDay':T().day=v===''?null:+v;refresh();break;
   case 'setPri':T().pri=+v;refresh();break;
   case 'addSub':{const i=$('#subIn'),p=byId(tasks,v);if(!i.value.trim())return;tasks.push({id:nid(),title:i.value.trim(),proj:p.proj,parent:v,pri:4});refresh();break}
@@ -1152,7 +1155,8 @@ function act(a,el){
   case 'moveLate':tasks.forEach(t=>{if(t.day<0&&!t.done)t.day=0});render();toast('Перенесено на сегодня');break;
   case 'fold':{const n=byId(nodes,el.dataset.n);n.open=!n.open;render();break}
   case 'proj':{const n=byId(nodes,el.dataset.n);openLocked(n,()=>go('folder',n.id));break}
-  case 'qa':quickAdd();break;
+  case 'qa':S.qDay=undefined;S.qProj=qTarget();quickAdd();break;
+  case 'qNoF':S.qProj=null;S.qpc&&S.qpc();break;
   case 'nodeMenu':nodeMenu(v);break;
   case 'noteMenu':noteMenu(v);break;
   case 'crumbHome':go('projects');break;
@@ -1217,7 +1221,7 @@ function act(a,el){
   case 'tfold':S.topen[v]=!S.topen[v];renderTree();break;
   case 'colTab':{const w=document.querySelector('.ktabs');S.col=v;if(w&&w._center&&w.scrollTo){w._center(el);boardBodyOnly()}else render();break}
   case 'bdone':S.bdone[v]=!S.bdone[v];render();break;
-  case 'colAdd':{const c=COLS.find(k=>k.k===v);S.qDay=c.drop({day:null});if(S.bf&&S.bf!=='inbox'&&byId(nodes,S.bf))S.qdraft='#'+byId(nodes,S.bf).name+' ';quickAdd();break}
+  case 'colAdd':{const c=COLS.find(k=>k.k===v);S.qDay=c.drop({day:null});S.qProj=qTarget();quickAdd();break}
   case 'flt':go('filter',v);break;
   case 'tplSheet':tplSheet();break;
   case 'useTpl':useTpl(v);break;
@@ -1331,7 +1335,7 @@ window.__flush=()=>persistNow();
 window.__resume=()=>{const n=new Date();n.setHours(0,0,0,0);if(n.getTime()!==today.getTime()){persistNow();location.reload();return}if(S.view==='settings')render();syncReminders()};
 window.__openTask=id=>{if(byId(tasks,id)){if(S.view!=='board')go('board');detail(id)}};
 window.__openNode=id=>{const n=byId(nodes,id);if(n)go('folder',id)};
-window.__openQuick=()=>{closeSheetCore();quickAdd()};
+window.__openQuick=()=>{closeSheetCore();S.qDay=undefined;S.qProj=null;quickAdd()};
 window.appBack=()=>{if($('#viewer').classList.contains('on')||$('#dlg').classList.contains('on')||$('#sheet').classList.contains('on')||S.hist.length){back();return true}if(S.view!=='board'){go('board');S.hist.length=0;$('#back').hidden=true;return true}return false};
 window.toastApp=m=>toast(m);
 /* речь: распознавание Google через приложение */
