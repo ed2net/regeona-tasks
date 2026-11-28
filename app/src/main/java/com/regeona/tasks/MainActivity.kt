@@ -95,6 +95,10 @@ class MainActivity : ComponentActivity() {
 
         web = WebView(this)
         setContentView(web)
+        // Долгое нажатие обрабатывает само приложение (перенос карточек), а не WebView
+        web.setOnLongClickListener { true }
+        web.isLongClickable = false
+        web.isHapticFeedbackEnabled = false
 
         val s = web.settings
         s.javaScriptEnabled = true

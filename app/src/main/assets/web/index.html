@@ -349,6 +349,8 @@ nav.icons button span{display:none}nav.icons button{min-height:44px}
 .kc2,.ktab,.chip{white-space:nowrap}
 header h1{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.1}
 .map{background:var(--bg2)}#plMap,#peMap{z-index:0}.leaflet-container{font:inherit}
+.trow.tadd{color:var(--acc);font-size:14px}
+.kc,.kw{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -489,7 +491,7 @@ const dayLbl=n=>n==null?'':n<0?(n===-1?'Вчера':fmtD(n)):n===0?'Сегодн
 const byId=(a,id)=>a.find(x=>x.id===id);
 const kids=id=>nodes.filter(n=>n.parent===id);
 const projTasks=pid=>tasks.filter(t=>t.proj===pid&&!t.parent);
-function deepTasks(id){const n=byId(nodes,id);if(n.type==='project')return projTasks(id);return kids(id).flatMap(k=>deepTasks(k.id))}
+function deepTasks(id){const n=byId(nodes,id);if(!n)return[];if(n.type==='project')return projTasks(id);return projTasks(id).concat(kids(id).flatMap(k=>deepTasks(k.id)))}
 
 function taskRow(t,opt={}){
  const p=byId(nodes,t.proj),pl=t.place&&byId(places,t.place),subs=tasks.filter(s=>s.parent===t.id);
@@ -641,7 +643,7 @@ function parse(s){
  take(/(^|\s)каждый месяц(?=\s|$)/i,()=>r.repeat='каждый месяц');
  take(/(^|\s)(?:в\s|בשעה\s|ב-?)?([01]?\d|2[0-3]):([0-5]\d)(?=\s|$)/,m=>{r.time=m[2].padStart(2,'0')+':'+m[3];r.day??=0});
  take(/(^|\s)!([1-4])(?=\s|$)/,m=>r.pri=+m[2]);
- take(/(^|\s)#(\S+)/,m=>{const p=nodes.find(n=>n.type==='project'&&n.name.toLowerCase().startsWith(m[2].toLowerCase()));if(p)r.proj=p.id});
+ take(/(^|\s)#(\S+)/,m=>{const q=m[2].toLowerCase(),p=nodes.find(n=>n.type==='project'&&n.name.toLowerCase().startsWith(q))||nodes.find(n=>n.name.toLowerCase().startsWith(q));if(p)r.proj=p.id});
  take(/(^|\s)@(\S+)/,m=>{const p=places.find(n=>n.name.toLowerCase().startsWith(m[2].toLowerCase()));if(p)r.place=p.id});
  r.labels=[];let lm;while((lm=r.title.match(/(^|\s)\+([\p{L}\d_-]+)/u))){r.labels.push(lm[2].toLowerCase());r.title=r.title.replace(lm[0],' ')}
  r.title=r.title.replace(/\s+/g,' ').trim();return r}
@@ -784,8 +786,8 @@ function gcalUrl(t){const d=dOf(t.day??0),p=n=>String(n).padStart(2,'0'),ymd=x=>
  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t.title)+'&dates='+dates+'&ctz=Asia/Jerusalem&details='+encodeURIComponent(t.notes||'')}
 /* выбор: проект, время, место, повтор — поверх карточки задачи */
 function pickSheet(title,body,id,foot){openSheet(title,body,foot);$('#sheet').dataset.kind='pick';S.pickFor=id}
-function pickProj(id){const t=byId(tasks,id),pr=nodes.filter(n=>n.type==='project');
- pickSheet('Перенести в проект',`<button class="row" data-act="setProj" data-v=""><span class="k">${ic('inbox')}</span><span class="v">Входящие</span><span class="r">${!t.proj?ic('check'):''}</span></button>`+pr.map(n=>`<button class="row" data-act="setProj" data-v="${esc(n.id)}"><span class="k" style="color:${esc(n.color)}">${ic('hash')}</span><span class="v" dir="auto">${esc(n.name)}<small class="sm">${esc(pathOf(n.parent))}</small></span><span class="r">${t.proj===n.id?ic('check'):''}</span></button>`).join(''),id)}
+function pickProj(id){const t=byId(tasks,id),pr=nodes.slice().sort((a,b)=>pathOf(a.id).localeCompare(pathOf(b.id),'ru'));
+ pickSheet('Перенести',`<button class="row" data-act="setProj" data-v=""><span class="k">${ic('inbox')}</span><span class="v">Входящие</span><span class="r">${!t.proj?ic('check'):''}</span></button>`+pr.map(n=>`<button class="row" data-act="setProj" data-v="${esc(n.id)}"><span class="k">${nodeIcon(n)}</span><span class="v" dir="auto">${esc(n.name)}<small class="sm">${esc(pathOf(n.parent)||(n.type==='folder'?'папка':'проект'))}</small></span><span class="r">${t.proj===n.id?ic('check'):''}</span></button>`).join(''),id)}
 function pickTime(id){const t=byId(tasks,id),b=t.before??settings.remindBefore;S.pt={time:t.time||'09:00',before:b};
  pickSheet('Напоминание по времени',`<div class="lbl" style="margin-top:0">Время</div><input class="f" type="time" id="ptT" value="${esc(S.pt.time)}">
  <div class="lbl">Напомнить</div><div class="seg">${[[0,'В срок'],[15,'за 15 мин'],[30,'за 30'],[60,'за час']].map(([v,l])=>`<button class="${b===v?'on':''}" data-act="ptB" data-v="${v}">${l}</button>`).join('')}</div>
@@ -850,7 +852,7 @@ function kCard(t){const p=byId(nodes,t.proj),subs=tasks.filter(s=>s.parent===t.i
  if(t.repeat)m.push(`<span>${ic('rep')}</span>`);
  (t.labels||[]).forEach(l=>m.push(`<span>${ic('tag')}${esc(l)}</span>`));
  return `<div class="kw"><div class="kc${t.done?' kdone':''}" data-id="${esc(t.id)}" data-act="open">
-  <div class="ktop">${p?`<span class="ktag" style="background:${tint(p.color)};color:light-dark(${esc(p.color)},color-mix(in srgb,${esc(p.color)} 50%,#fff))" dir="auto">${esc(p.name)}</span>`:`<span class="ktag" style="background:var(--bg2);color:var(--mut)">Входящие</span>`}<button class="kchk" data-act="toggle" aria-label="Выполнить">${ic('check')}</button></div>
+  <div class="ktop">${p?`<span class="ktag" style="background:${tint(p.color||'#c9971c')};color:light-dark(${esc(p.color||'#a87a10')},color-mix(in srgb,${esc(p.color||'#c9971c')} 50%,#fff))" dir="auto">${p.type==='folder'?'📁 ':''}${esc(p.name)}</span>`:`<span class="ktag" style="background:var(--bg2);color:var(--mut)">Входящие</span>`}<button class="kchk" data-act="toggle" aria-label="Выполнить">${ic('check')}</button></div>
   <div class="kt" dir="auto">${esc(t.title)}</div>
   ${subs.length?`<div class="kpr"><i style="width:${Math.round(dn/subs.length*100)}%"></i></div>`:''}
   ${m.length?`<div class="kmt">${m.join('')}</div>`:''}</div></div>`}
@@ -858,7 +860,7 @@ const topOf=id=>{let c=byId(nodes,id);while(c&&c.parent)c=byId(nodes,c.parent);r
 function bScope(){if(S.bf==='inbox')return t=>!t.proj;if(!S.bf)return ()=>true;const ids=new Set([S.bf,...descOf(S.bf)]);return t=>ids.has(t.proj)}
 function treeHtml(fid){const walk=(pid,d)=>sortN(kids(pid)).map(n=>{const isF=n.type==='folder',open=S.topen[n.id],cnt=deepTasks(n.id).filter(t=>!t.done).length;
   return `<div class="trow${isF?' tf':' tp'}${S.bf===n.id?' on':''}" style="--d:${d}" data-act="${isF?'tfold':'bf'}" data-v="${esc(n.id)}" ${isF?`data-tf="${esc(n.id)}"`:`data-proj="${esc(n.id)}"`}>${isF?`<span class="chev${open?' o':''}">${ic('chev')}</span>`:'<span class="chev"></span>'}${nodeIcon(n)}<span class="nm" dir="auto">${esc(n.name)}</span><span class="cnt">${cnt||''}</span></div>`+(isF&&open?walk(n.id,d+1):'')}).join('');
- const f=byId(nodes,fid);return `<div class="trow tall${S.bf===fid?' on':''}" data-act="bf" data-v="${esc(fid)}" style="--d:0">${nodeIcon(f)}<span class="nm">Вся папка «${esc(f.name)}»</span></div>`+walk(fid,0)}
+ const f=byId(nodes,fid),inner=walk(fid,0);return `<div class="trow tall${S.bf===fid?' on':''}" data-act="bf" data-v="${esc(fid)}" data-tf="${esc(fid)}" style="--d:0">${nodeIcon(f)}<span class="nm">Все задачи «${esc(f.name)}»</span><span class="cnt">${deepTasks(fid).filter(t=>!t.done).length||''}</span></div>`+inner+`<div class="trow tadd" data-act="mkSheet" data-v="project:${esc(fid)}" style="--d:0"><span class="chev">${ic('plus')}</span><span class="nm">Новый проект в «${esc(f.name)}»</span></div><div class="trow tadd" data-act="mkSheet" data-v="folder:${esc(fid)}" style="--d:0"><span class="chev">${ic('plus')}</span><span class="nm">Новая подпапка</span></div>`}
 function renderTree(){const p=$('#ktree');if(!p)return;const ch=document.querySelector('.board .kchips');if(ch)p.style.top=(ch.offsetTop+ch.offsetHeight-4)+'px';p.hidden=!S.tree;p.innerHTML=S.tree?treeHtml(S.tree):'';document.querySelectorAll('.kc2[data-folder]').forEach(b=>b.classList.toggle('open',b.dataset.folder===S.tree))}
 V.board=function(){
  setHead('Доска',today.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}));
@@ -892,10 +894,18 @@ function initBoard(){renderTree();const w=document.querySelector('.ktabs');if(!w
  w._center=el=>{try{w.scrollTo({left:center(el),behavior:'smooth'})}catch(e){w.scrollLeft=center(el)}}}
 /* перенос карточек: на вкладку даты, во Входящие или в проект (папка раскрывается при наведении) */
 let klp=null,kdrag=null,khov=null,khovT=0;
-document.addEventListener('pointerdown',e=>{if(S.view!=='board'||$('#sheet').classList.contains('on'))return;const cd=e.target.closest('.kc');if(!cd||e.target.closest('.kchk'))return;
- klp={x:e.clientX,y:e.clientY,tm:setTimeout(()=>{klp=null;cd.closest('.kw')?.classList.remove('press');const ar=$('#app').getBoundingClientRect(),r=cd.getBoundingClientRect(),g=cd.cloneNode(true);
+function kStart(x,y,target){if(S.view!=='board'||$('#sheet').classList.contains('on')||!target.closest)return;const cd=target.closest('.kc');if(!cd||target.closest('.kchk'))return;
+ klp={x,y,tm:setTimeout(()=>{klp=null;try{scr=null}catch(_){}cd.closest('.kw')?.classList.remove('press');const ar=$('#app').getBoundingClientRect(),r=cd.getBoundingClientRect(),g=cd.cloneNode(true);
   g.classList.add('kghost');g.style.width=r.width+'px';$('#app').appendChild(g);cd.classList.add('kgone');document.body.classList.add('kdragging');
-  kdrag={id:cd.dataset.id,g,ox:e.clientX-r.left,oy:e.clientY-r.top,ar,x:e.clientX,y:e.clientY};moveGhost();try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},400)}},true);
+  kdrag={id:cd.dataset.id,g,ox:x-r.left,oy:y-r.top,ar,x,y};moveGhost();try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}},420)}}
+function kMove(x,y,e){if(klp&&Math.hypot(x-klp.x,y-klp.y)>10){clearTimeout(klp.tm);klp=null}if(kdrag){if(e&&e.cancelable)e.preventDefault();kdrag.x=x;kdrag.y=y;moveGhost();hiDrop()}}
+document.addEventListener('touchstart',e=>{if(e.touches.length===1)kStart(e.touches[0].clientX,e.touches[0].clientY,e.target);else if(klp){clearTimeout(klp.tm);klp=null}},{passive:true,capture:true});
+document.addEventListener('touchmove',e=>{if((klp||kdrag)&&e.touches.length)kMove(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false,capture:true});
+document.addEventListener('touchend',()=>endK(),true);document.addEventListener('touchcancel',()=>endK(),true);
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')kStart(e.clientX,e.clientY,e.target)},true);
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')kMove(e.clientX,e.clientY,e)},true);
+document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')endK()},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.kc,.kw'))e.preventDefault()},true);
 function moveGhost(){const d=kdrag;d.g.style.transform=`translate(${d.x-d.ar.left-d.ox}px,${d.y-d.ar.top-d.oy}px) rotate(2deg) scale(.92)`}
 function dropAt(){const el=document.elementFromPoint(kdrag.x,kdrag.y);if(!el)return null;
  const tab=el.closest('.ktab'),pr=el.closest('[data-proj]'),fo=el.closest('[data-folder],[data-tf]'),ib=el.closest('[data-inbox]');
@@ -903,9 +913,6 @@ function dropAt(){const el=document.elementFromPoint(kdrag.x,kdrag.y);if(!el)ret
 function hiDrop(){const t=dropAt();document.querySelectorAll('.dover').forEach(x=>x.classList.remove('dover'));
  if(t&&!(t.type==='col'&&!COLS.find(c=>c.k===t.k).drop))t.el.classList.add('dover');
  const key=t&&t.type==='folder'?t.id:null;if(key!==khov){clearTimeout(khovT);khov=key;if(key)khovT=setTimeout(()=>{if(byId(nodes,key)&&!byId(nodes,key).parent){S.tree=key}else S.topen[key]=true;renderTree()},350)}}
-document.addEventListener('pointermove',e=>{if(klp&&Math.hypot(e.clientX-klp.x,e.clientY-klp.y)>8){clearTimeout(klp.tm);klp=null}
- if(kdrag){e.preventDefault();kdrag.x=e.clientX;kdrag.y=e.clientY;moveGhost();hiDrop()}},true);
-document.addEventListener('touchmove',e=>{if(kdrag)e.preventDefault()},{passive:false});
 let pressEl=null,pressPt=null;
 document.addEventListener('pointerdown',e=>{const k=e.target.closest('.kw');if(!k||e.target.closest('.kchk'))return;pressEl=k;pressPt={x:e.clientX,y:e.clientY};k.classList.add('press')},true);
 document.addEventListener('pointermove',e=>{if(pressEl&&pressPt&&Math.hypot(e.clientX-pressPt.x,e.clientY-pressPt.y)>8){pressEl.classList.remove('press');pressEl=null}},true);
@@ -917,9 +924,8 @@ function endK(){if(klp){clearTimeout(klp.tm);klp=null}if(!kdrag)return;clearTime
  if(tg&&tg.type==='proj'&&tg.id!==t.proj)return setProj(tg.id);
  if(tg&&tg.type==='inbox'&&t.proj)return setProj(null);
  if(tg&&tg.type==='col'){const def=COLS.find(c=>c.k===tg.k);if(def.drop){const prev=t.day,nd=def.drop(t);if(nd!==prev){t.day=nd;render();showUndo('Перенесено: '+def.t,()=>{t.day=prev;render()});return}}}
- if(tg&&tg.type==='folder')toast('Положите в проект внутри папки');
+ if(tg&&tg.type==='folder'&&tg.id!==t.proj)return setProj(tg.id);
  render()}
-document.addEventListener('pointerup',endK,true);document.addEventListener('pointercancel',endK,true);
 document.addEventListener('click',e=>{if(swallow&&e.target.closest('.kc')){e.stopPropagation();e.preventDefault();swallow=false}},true);
 /* свайп между экранами: экран идёт за пальцем */
 const TABS=['board','projects','fav','notes','places'];let scr=null;
@@ -1006,8 +1012,9 @@ V.projects=function(){setHead('Обзор','');
  const loose=sortNotes(notes.filter(x=>!x.folder));
  return smartCards()+`<div class="sec">Мои папки</div>`+lst(walk(null,0)+loose.map(x=>noteRow(x)).join(''))+labelsSection()};
 V.folder=function(){const f=byId(nodes,S.proj);setHead(f.name,'');$('#subt').innerHTML=crumbs(f.id);
- const ch=sortN(kids(f.id)),ns=sortNotes(notes.filter(x=>x.folder===f.id));
- return (ch.length||ns.length)?lst(ch.map(n=>nodeRow(n,0,false)).join('')+ns.map(x=>noteRow(x)).join('')):`<div class="empty"><b>Папка пуста</b>Нажмите «+», чтобы добавить подпапку, проект, заметку, задачу или напоминание.</div>`};
+ const ch=sortN(kids(f.id)),ns=sortNotes(notes.filter(x=>x.folder===f.id)),ft=projTasks(f.id),fo=sortT(ft.filter(t=>!t.done)),fd=ft.filter(t=>t.done);
+ const tsk=(fo.length?`<div class="sec">Задачи <span class="n">${fo.length}</span></div>`+fo.map(t=>taskRow(t,{noProj:1})).join(''):'')+(fd.length?`<div class="sec">Выполнено <span class="n">${fd.length}</span></div>`+fd.map(t=>taskRow(t,{noProj:1})).join(''):'');
+ return (ch.length||ns.length||ft.length)?lst(ch.map(n=>nodeRow(n,0,false)).join('')+ns.map(x=>noteRow(x)).join(''))+tsk:`<div class="empty"><b>Папка пуста</b>Нажмите «+», чтобы добавить подпапку, проект, заметку, задачу или напоминание.</div>`};
 const _proj=V.project;V.project=function(){const h=_proj.call(V);$('#subt').innerHTML=crumbs(S.proj);const ns=sortNotes(notes.filter(x=>x.folder===S.proj));
  return h+(ns.length?`<div class="sec">Заметки <span class="n">${ns.length}</span></div>`+lst(ns.map(x=>noteRow(x)).join('')):'')};
 V.fav=function(){setHead('Избранное','');const fn=sortN(nodes.filter(n=>n.fav)),fnt=sortNotes(notes.filter(n=>n.fav)),fp=places.filter(p=>p.fav);
