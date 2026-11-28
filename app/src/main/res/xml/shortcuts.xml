@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutId="quick"
+        android:shortcutShortLabel="@string/sc_quick">
+        <intent
+            android:action="com.regeona.tasks.QUICK"
+            android:targetClass="com.regeona.tasks.MainActivity"
+            android:targetPackage="com.regeona.tasks" />
+    </shortcut>
+</shortcuts>
