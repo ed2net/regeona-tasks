@@ -334,11 +334,15 @@ main{will-change:transform}
 body.kdragging .fw .ktabs{scroll-snap-type:none!important}
 .kwheel .fwi{flex:none;display:inline-flex;align-items:center;gap:6px;scroll-snap-align:center;min-height:38px;padding:6px 12px;font-size:calc(15px*var(--z,1));color:var(--mut);white-space:nowrap;transition:color .15s}
 .kwheel .fwi.ctr,.kwheel .fwi.on{color:var(--ink);font-weight:700}.kwheel .fwi svg.i{width:16px;height:16px}.kwheel .fwi.dover{outline:2px dashed var(--acc);border-radius:10px;color:var(--acc)}
-.fstruct{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px;flex:none}
-.fsc{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:10px;background:var(--card);box-shadow:0 1px 2px #0000000f;font-size:calc(13.5px*var(--z,1));white-space:nowrap;min-height:34px;font-family:Lora,"Noto Serif Hebrew",Georgia,serif}
-.fsc em{font-style:normal;color:var(--mut);font-size:.88em}.fsc .more{color:var(--mut);font-weight:400}.fsc svg.i{width:15px;height:15px}
-.fsc.on{background:var(--acc);color:light-dark(#fff,#2e2218)}.fsc.on em,.fsc.on .more{color:inherit;opacity:.8}.fsc.up{padding:6px 8px}.fsc.dover{outline:2px dashed var(--acc);outline-offset:2px}
-.fsh{color:var(--mut);font-size:calc(13px*var(--z,1));white-space:nowrap;flex:none}
+.fstruct{flex:none;margin:0 12px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px;box-shadow:0 1px 3px #0000000d}
+.fstruct .fbody{max-height:34vh;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);padding-top:2px}
+.fr{display:flex;align-items:center;gap:6px;width:100%;min-height:38px;padding:0 10px 0 calc(4px + var(--d)*18px);border-radius:9px;text-align:start;cursor:pointer;font-size:calc(14.5px*var(--z,1));font-family:Lora,"Noto Serif Hebrew",Georgia,serif}
+.fr .fc{width:22px;height:30px;flex:none;display:grid;place-items:center;color:var(--mut)}.fr .fc svg{width:15px;height:15px;transition:transform .15s}.fr .fc.o svg{transform:rotate(90deg)}
+.fr .fi{display:grid;place-items:center;flex:none}.fr .fi svg.i{width:17px;height:17px}.fr .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
+.fr em{font-style:normal;color:var(--mut);font-size:.85em;flex:none}
+.fr.on{background:var(--accs);color:var(--acc);font-weight:600}.fr.on em{color:var(--acc)}
+.fr.froot{font-weight:700}.fr.file{color:var(--mut);font-size:calc(13.5px*var(--z,1))}.fr.file .fi{color:var(--mut)}
+.fr.dover{outline:2px dashed var(--acc);outline-offset:-2px;background:var(--accs)}
 /* цвета интерфейса */
 :root[data-pal=graphite]{--bg:light-dark(#eef0f3,#2b2f36);--card:light-dark(#fff,#363b44);--bg2:light-dark(#e6e9ee,#40464f);--line:light-dark(#dfe3e9,#4a505a);--ink:light-dark(#1d2128,#eef0f3);--mut:light-dark(#6b7280,#aab1bc);--acc:light-dark(#3b4250,#c9d1dc);--accs:light-dark(#e3e7ee,#4a5160)}
 :root[data-pal=ocean]{--bg:light-dark(#eaf2f8,#1f2a33);--card:light-dark(#fbfdff,#28343f);--bg2:light-dark(#dde9f2,#31404c);--line:light-dark(#d3e1ec,#3a4a57);--ink:light-dark(#142231,#e9f1f7);--mut:light-dark(#5f7488,#a6b8c7);--acc:light-dark(#1f6fb2,#7fb6e6);--accs:light-dark(#d9e8f5,#33475a)}
@@ -888,12 +892,13 @@ V.board=function(){
   ${done.length?`<button class="kdn" data-act="bdone" data-v="${c.k}">${S.bdone[c.k]?'Скрыть':'Показать'} выполненные (${done.length})</button>${S.bdone[c.k]?done.map(kCard).join(''):''}`:''}</div>`;
  return `<div class="board">${tabs}${chips}${fStruct()}<div class="ktree" id="ktree" hidden></div>${body}</div>`};
 function fStruct(){const cur=S.bf&&S.bf!=='inbox'&&byId(nodes,S.bf);if(!cur)return '<div class="fstruct" hidden></div>';
- let base=cur,list=sortN(kids(cur.id));if(!list.length&&cur.parent){base=byId(nodes,cur.parent);list=sortN(kids(base.id))}
- const chip=n=>{const a=deepTasks(n.id),dn=a.filter(t=>t.done).length,k=kids(n.id).length;return `<button class="fsc${n.id===S.bf?' on':''}" data-act="bf" data-v="${esc(n.id)}" data-folder="${esc(n.id)}">${nodeIcon(n)}<span dir="auto">${esc(n.name)}</span>${a.length?`<em>${dn}/${a.length}</em>`:''}${k?'<b class="more">›</b>':''}</button>`};
- const up=cur.parent?`<button class="fsc up" data-act="bf" data-v="${esc(cur.parent===base.id&&base!==cur?(base.parent||base.id):cur.parent)}" aria-label="Вверх">${ic('back')}</button>`:'';
- const head=base!==cur||cur.parent?`<span class="fsh" dir="auto">${esc(base.name)}:</span>`:'';
- if(!list.length&&!up)return '<div class="fstruct" hidden></div>';
- return `<div class="fstruct">${up}${head}${list.map(chip).join('')||'<span class="fsh">Подпапок нет</span>'}</div>`}
+ const root=topOf(cur.id);let c=cur;while(c&&c.parent){S.topen[c.parent]=true;c=byId(nodes,c.parent)}
+ const cnt=n=>{const a=deepTasks(n.id),dn=a.filter(t=>t.done).length;return a.length?`<em>${dn}/${a.length}</em>`:''};
+ const fileRows=(fid,d)=>sortNotes(notes.filter(x=>x.folder===fid)).map(x=>`<button class="fr file" style="--d:${d}" data-act="openNote" data-n="${esc(x.id)}"><span class="fc"></span><span class="fi">${ic('doc')}</span><span class="nm" dir="auto">${esc(x.title||'Без названия')}</span></button>`).join('');
+ const walk=(pid,d)=>sortN(kids(pid)).map(n=>{const has=kids(n.id).length||notes.some(x=>x.folder===n.id),open=has&&S.topen[n.id];
+  return `<div class="fr${n.id===S.bf?' on':''}" style="--d:${d}" data-act="bf" data-v="${esc(n.id)}" data-folder="${esc(n.id)}">${has?`<span class="fc${open?' o':''}" data-act="fsTog" data-v="${esc(n.id)}">${ic('chev')}</span>`:'<span class="fc"></span>'}<span class="fi">${nodeIcon(n)}</span><span class="nm" dir="auto">${esc(n.name)}</span>${cnt(n)}</div>`+(open?walk(n.id,d+1)+fileRows(n.id,d+1):'')}).join('');
+ const hide=S.fsHide,inner=walk(root.id,1)+fileRows(root.id,1);
+ return `<div class="fstruct${hide?' shut':''}"><div class="fr froot${root.id===S.bf?' on':''}" style="--d:0" data-act="bf" data-v="${esc(root.id)}" data-folder="${esc(root.id)}">${inner?`<span class="fc${hide?'':' o'}" data-act="fsHide">${ic('chev')}</span>`:'<span class="fc"></span>'}<span class="fi">${nodeIcon(root)}</span><span class="nm" dir="auto">${esc(root.name)}</span>${cnt(root)}</div>${hide?'':`<div class="fbody">${inner}</div>`}</div>`}
 function boardBodyOnly(){const tmp=document.createElement('div');tmp.innerHTML=V.board();const nb=tmp.querySelector('.cbody1'),ob=document.querySelector('.cbody1');if(nb&&ob)ob.replaceWith(nb);
  const ns=tmp.querySelector('.fstruct'),os=document.querySelector('.board .fstruct');if(ns&&os)os.replaceWith(ns);
  tmp.querySelectorAll('.kwheel .ktab').forEach(b=>{const o=document.querySelector(`.kwheel .ktab[data-col="${b.dataset.col}"] span`);if(o)o.textContent=b.querySelector('span').textContent});
@@ -941,7 +946,7 @@ function fwEdge(){const w=document.querySelector('.fw .ktabs');if(!kdrag||!w){cl
  if(dir&&!fwAuto)fwAuto=setInterval(()=>{const w2=document.querySelector('.fw .ktabs');if(!kdrag||!w2){clearInterval(fwAuto);fwAuto=0;return}const r2=w2.getBoundingClientRect(),d2=kdrag.y>=r2.top-10&&kdrag.y<=r2.bottom+10?(kdrag.x<r2.left+56?-1:kdrag.x>r2.right-56?1:0):0;if(!d2){clearInterval(fwAuto);fwAuto=0;return}w2.scrollLeft+=d2*7;hiDrop()},30)}
 function hiDrop(){const t=dropAt();fwEdge();document.querySelectorAll('.dover').forEach(x=>x.classList.remove('dover'));
  if(t&&!(t.type==='col'&&!COLS.find(c=>c.k===t.k).drop))t.el.classList.add('dover');
- const key=t&&t.type==='folder'?t.id:null;if(key!==khov){clearTimeout(khovT);khov=key;if(key)khovT=setTimeout(()=>{const n=byId(nodes,key);if(!n)return;const r=topOf(key);if(!kids(key).length&&n.parent===null&&!kids(r.id).length)return;S.tree=r.id;let c=n;while(c){S.topen[c.id]=true;c=c.parent&&byId(nodes,c.parent)}renderTree()},450)}}
+ const key=t&&t.type==='folder'?t.id:null;if(key!==khov){clearTimeout(khovT);khov=key;const inS=t&&t.el.closest('.fstruct');if(key)khovT=setTimeout(()=>{const n=byId(nodes,key);if(!n)return;if(inS){if(kids(key).length&&!S.topen[key]){S.topen[key]=true;boardBodyOnly()}return}const r=topOf(key);if(!kids(key).length&&n.parent===null&&!kids(r.id).length)return;S.tree=r.id;let c=n;while(c){S.topen[c.id]=true;c=c.parent&&byId(nodes,c.parent)}renderTree()},450)}}
 let pressEl=null,pressPt=null;
 document.addEventListener('pointerdown',e=>{const k=e.target.closest('.kw');if(!k||e.target.closest('.kchk'))return;pressEl=k;pressPt={x:e.clientX,y:e.clientY};k.classList.add('press')},true);
 document.addEventListener('pointermove',e=>{if(pressEl&&pressPt&&Math.hypot(e.clientX-pressPt.x,e.clientY-pressPt.y)>8){pressEl.classList.remove('press');pressEl=null}},true);
@@ -1249,6 +1254,8 @@ function act(a,el){
   case 'neDel':delNode(v);break;
   case 'bf':S.bf=v;S.tree=null;render();break;
   case 'ftree':S.tree=S.tree===v?null:v;renderTree();break;
+  case 'fsTog':S.topen[v]=!S.topen[v];boardBodyOnly();break;
+  case 'fsHide':S.fsHide=!S.fsHide;boardBodyOnly();break;
   case 'fwTab':{const w=document.querySelector('.fw .ktabs');if(w&&w._center&&!el.classList.contains('on'))w._center(el);break}
   case 'tfold':S.topen[v]=!S.topen[v];renderTree();break;
   case 'colTab':{const w=document.querySelector('.kwheel:not(.fw) .ktabs');S.col=v;if(w&&w._center&&w.scrollTo){w._center(el);boardBodyOnly()}else render();break}
