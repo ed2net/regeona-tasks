@@ -13,14 +13,35 @@ import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingRequest
 import com.google.android.gms.location.LocationServices
 import org.json.JSONArray
+import org.json.JSONObject
 
 object Reminders {
     private const val PREF = "reminders"
     private const val KEY_JSON = "json"
     private const val KEY_IDS = "ids"
+    private const val KEY_GSIG = "geo_sig"
+    private const val KEY_LOG = "geo_log"
+
+    /** Журнал мест: регистрация геозон и срабатывания (последние 30 записей). */
+    fun log(ctx: Context, text: String) {
+        val p = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        val arr = try { JSONArray(p.getString(KEY_LOG, "[]")) } catch (e: Exception) { JSONArray() }
+        val out = JSONArray()
+        out.put(JSONObject().put("t", System.currentTimeMillis()).put("m", text))
+        for (i in 0 until minOf(arr.length(), 29)) out.put(arr.get(i))
+        p.edit().putString(KEY_LOG, out.toString()).apply()
+    }
+
+    fun geoStatus(ctx: Context): String {
+        val p = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        val o = JSONObject()
+        o.put("count", p.getInt("geo_count", 0))
+        o.put("log", try { JSONArray(p.getString(KEY_LOG, "[]")) } catch (e: Exception) { JSONArray() })
+        return o.toString()
+    }
 
     @SuppressLint("MissingPermission")
-    fun sync(ctx: Context, json: String) {
+    fun sync(ctx: Context, json: String, force: Boolean = false) {
         val arr = try {
             JSONArray(json)
         } catch (e: Exception) {
@@ -35,6 +56,7 @@ object Reminders {
 
         val newIds = mutableSetOf<String>()
         val fences = mutableListOf<Geofence>()
+        val sig = StringBuilder()
         val now = System.currentTimeMillis()
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
@@ -52,6 +74,8 @@ object Reminders {
                 "g" -> {
                     if (fences.size < 95) {
                         val radius = o.optDouble("r", 150.0).toFloat().coerceIn(25f, 300f)
+                        sig.append(id).append('|').append(o.optDouble("lat")).append('|').append(o.optDouble("lng"))
+                            .append('|').append(radius).append('|').append(o.optBoolean("both")).append(o.optBoolean("exit")).append(';')
                         val transition = if (o.optBoolean("both")) (Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT)
                             else if (o.optBoolean("exit")) Geofence.GEOFENCE_TRANSITION_EXIT else Geofence.GEOFENCE_TRANSITION_ENTER
                         fences.add(
@@ -68,26 +92,50 @@ object Reminders {
         }
         prefs.edit().putString(KEY_JSON, json).putStringSet(KEY_IDS, newIds).apply()
 
+        // Геозоны трогаем только если набор мест изменился: каждая перерегистрация
+        // сбрасывает у Android знание «я внутри», и напоминание «когда уеду» не срабатывает.
+        val newSig = sig.toString()
+        if (!force && newSig == prefs.getString(KEY_GSIG, null)) return
         val geo = LocationServices.getGeofencingClient(ctx)
-        geo.removeGeofences(geoIntent(ctx))
-        if (fences.isNotEmpty() &&
-            ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        ) {
+        val fine = ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val bg = Build.VERSION.SDK_INT < 29 ||
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
+        geo.removeGeofences(geoIntent(ctx)).addOnCompleteListener {
+            if (fences.isEmpty()) {
+                prefs.edit().putString(KEY_GSIG, newSig).putInt("geo_count", 0).apply()
+                return@addOnCompleteListener
+            }
+            if (!fine) {
+                log(ctx, "⚠️ Нет разрешения на местоположение — места не работают")
+                prefs.edit().remove(KEY_GSIG).putInt("geo_count", 0).apply()
+                return@addOnCompleteListener
+            }
             try {
                 val req = GeofencingRequest.Builder()
                     .setInitialTrigger(0)
                     .addGeofences(fences)
                     .build()
                 geo.addGeofences(req, geoIntent(ctx))
+                    .addOnSuccessListener {
+                        prefs.edit().putString(KEY_GSIG, newSig).putInt("geo_count", fences.size).apply()
+                        log(ctx, "Места включены: ${fences.size}" + if (bg) "" else " ⚠️ без «Разрешить всегда» — в фоне не сработают")
+                    }
+                    .addOnFailureListener { e ->
+                        prefs.edit().remove(KEY_GSIG).putInt("geo_count", 0).apply()
+                        log(ctx, "⚠️ Android не принял места: " + (e.message ?: e.javaClass.simpleName) +
+                            " (включено ли местоположение и «Разрешить всегда»?)")
+                    }
             } catch (e: SecurityException) {
+                log(ctx, "⚠️ Нет разрешения на местоположение в фоне")
             } catch (e: Exception) {
+                log(ctx, "⚠️ Ошибка мест: " + (e.message ?: e.javaClass.simpleName))
             }
         }
     }
 
     fun resync(ctx: Context) {
         val json = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_JSON, "[]") ?: "[]"
-        sync(ctx, json)
+        sync(ctx, json, true)
     }
 
     /** Текст уведомления по месту с учётом того, вошли или вышли. */

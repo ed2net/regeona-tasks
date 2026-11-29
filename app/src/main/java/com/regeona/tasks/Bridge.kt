@@ -68,6 +68,14 @@ class Bridge(private val a: MainActivity) {
     }
 
     @JavascriptInterface
+    fun geoStatus(): String = Reminders.geoStatus(a)
+
+    @JavascriptInterface
+    fun geoResync() {
+        Reminders.resync(a)
+    }
+
+    @JavascriptInterface
     fun permStatus(): String {
         val o = JSONObject()
         val notifPerm = Build.VERSION.SDK_INT < 33 || a.granted(Manifest.permission.POST_NOTIFICATIONS)
