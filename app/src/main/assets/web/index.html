@@ -1857,7 +1857,7 @@ window.__mondayTask=function(o){o=o||{};let f=nodes.find(n=>n.type==='folder'&&!
  const fl=[];[['Адрес',o.address,'text'],['מתחם',o.mitham,'text'],['ארונית',o.cabinet,'text'],['מזהה',o.bid,'text'],['Город',o.city,'text']].forEach(([n,v,t])=>{if(v!=null&&String(v).trim())fl.push({n,t,v:String(v)})});
  (o.fields||[]).forEach(x=>{if(x&&x.n)fl.push({n:x.n,t:x.t||'text',v:x.v??''})});
  const t={id:nid(),title:o.title||o.address||'Задача Monday',proj:sub.id,day:o.day??0,time:o.time||undefined,pri:4,fields:fl,notes:o.notes||''};tasks.push(t);
- render();persistNow();syncSoon(300);if(S.view!=='tree'){S.tdir=sub.id}detail(t.id);return t.id};
+ render();persistNow();syncSoon(300);if(o.open===false)return t.id;if(S.view!=='tree'){S.tdir=sub.id}detail(t.id);return t.id};
 window.__syncNow=()=>syncSoon(10);
 
 const __render=render;render=function(){__render();persist();selPaint();if(S.view==='places')setTimeout(initPlacesMap,30)};
