@@ -664,6 +664,7 @@ html.desk body.selmode .selbar.bot{display:none}
 .btw{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}.btw .mut{color:var(--mut)}
 .mpick .v{font-weight:600}
 .noname{font-style:italic;color:var(--mut)}.dsr{user-select:none}
+.pwseg{margin:4px 0 8px}.pwseg svg{width:15px;height:15px}
 </style>
 </head>
 <body>
@@ -1004,7 +1005,7 @@ ${fieldsHtml(t)}
  <div class="lbl">Срок</div><div class="seg">${dayBtn(0,'Сегодня')}${dayBtn(1,'Завтра')}${dayBtn(7,'+7 дней')}<button class="${t.day==null?'on':''}" data-act="setDay" data-v="">Без даты</button></div>
  <div class="lbl">Напоминания</div>
  <button class="row" data-act="pickTime" data-v="${esc(id)}"><span class="k">${ic('bell')}</span><span class="v">${t.time?'В '+esc(t.time):'По времени'}</span><span class="r">${t.time?((t.before??settings.remindBefore)?'за '+(t.before??settings.remindBefore)+' мин':'в срок'):'добавить'}</span></button>
- <button class="row" data-act="pickPlace" data-v="${esc(id)}"><span class="k">${ic('pin')}</span><span class="v">${pl?esc(pl.name):'По месту (GPS)'}</span><span class="r">${pl?'при '+esc(pl.when)+'е · '+pl.r+' м':'добавить'}</span></button>${pl?navBtns(pl):''}
+ <button class="row" data-act="pickPlace" data-v="${esc(id)}"><span class="k">${ic('pin')}</span><span class="v">${pl?esc(pl.name):'По месту (GPS)'}</span><span class="r">${pl?((t.pw||pl.when)==='выход'?'при уходе':'при приезде')+' · '+geoR(pl)+' м':'добавить'}</span></button>${pl?`<div class="seg pwseg"><button class="${(t.pw||pl.when||'вход')!=='выход'?'on':''}" data-act="setPW" data-v="вход">${ic('pin')} Когда приеду</button><button class="${(t.pw||pl.when)==='выход'?'on':''}" data-act="setPW" data-v="выход">${ic('ext')} Когда уеду</button></div>`+navBtns(pl):''}
  <button class="row" data-act="pickRep" data-v="${esc(id)}"><span class="k">${ic('rep')}</span><span class="v">${esc(t.repeat||'Не повторять')}</span><span class="r">${ic('chev')}</span></button>
  ${depsHtml(t)}
  <div class="lbl">Подзадачи ${subs.length?subs.filter(s=>s.done).length+'/'+subs.length:''}</div>
@@ -1050,7 +1051,7 @@ function remindSheet(){const R=S.rm,proj=(S.view==='project'||S.view==='folder')
  <div class="lbl">Когда напомнить</div><div class="seg"><button class="${R.mode==='time'?'on':''}" data-act="rmMode" data-v="time">${ic('clock')} По времени</button><button class="${R.mode==='place'?'on':''}" data-act="rmMode" data-v="place">${ic('pin')} По месту</button></div>
  ${R.mode==='time'?`<div class="lbl">День</div><div class="seg">${[[0,'Сегодня'],[1,'Завтра'],[2,'Послезавтра']].map(([v,l])=>`<button class="${R.day===v?'on':''}" data-act="rmDay" data-v="${v}">${l}</button>`).join('')}</div>
  <div class="lbl">Время</div><input class="f" type="time" id="rtime" value="${esc(R.time)}">`
- :`<div class="lbl">Место</div><div class="chips">${places.map(p=>`<button class="chip${R.place===p.id?' on':''}" data-act="rmPlace" data-v="${esc(p.id)}">${ic('pin')}${esc(p.name)}</button>`).join('')}<button class="chip" data-act="newPlaceFor" data-v="rm">${ic('plus')}Новое место</button></div><div class="hint">${R.place?'Сработает при '+esc(byId(places,R.place).when)+'е в зону '+byId(places,R.place).r+' м':'Выберите место'}</div>`}`,
+ :`<div class="lbl">Место</div><div class="chips">${places.map(p=>`<button class="chip${R.place===p.id?' on':''}" data-act="rmPlace" data-v="${esc(p.id)}">${ic('pin')}${esc(p.name)}</button>`).join('')}<button class="chip" data-act="newPlaceFor" data-v="rm">${ic('plus')}Новое место</button></div><div class="lbl">Когда сработать</div><div class="seg"><button class="${(R.pw||'вход')==='вход'?'on':''}" data-act="rmPW" data-v="вход">${ic('pin')} Когда приеду</button><button class="${R.pw==='выход'?'on':''}" data-act="rmPW" data-v="выход">${ic('ext')} Когда уеду</button></div><div class="hint">${R.place?((R.pw||'вход')==='выход'?'Сработает, когда вы выйдете за пределы ':'Сработает, когда вы окажетесь ближе ')+geoR(byId(places,R.place))+' м от «'+esc(byId(places,R.place).name)+'»':'Выберите место'}</div>`}`,
  `<button class="btn g" data-act="close">Отмена</button><button class="btn" data-act="mkRemind">Сохранить</button>`);
  $('#sheet').dataset.kind='remind';const i=$('#rt');i.oninput=()=>R.text=i.value;const tm=$('#rtime');if(tm)tm.onchange=()=>R.time=tm.value;if(false)setTimeout(()=>i.focus(),250)}
 /* ===== Шаблоны, метки, умные списки, места, фото, настройки ===== */
@@ -1715,8 +1716,10 @@ function act(a,el){
   case 'rmMode':S.rm.mode=v;remindSheet();break;
   case 'rmDay':S.rm.day=+v;remindSheet();break;
   case 'rmPlace':S.rm.place=v;remindSheet();break;
+  case 'rmPW':S.rm.pw=v;remindSheet();break;
+  case 'setPW':{const t=T();if(!t)break;t.pw=v;refresh();toast(v==='выход'?'Напомню, когда уедете':'Напомню, когда приедете');break}
   case 'mkRemind':{const R=S.rm;if(!R.text.trim()){toast('Напишите, о чём напомнить');return}if(R.mode==='place'&&!R.place){toast('Выберите место');return}
-   tasks.push({id:nid(),title:R.text.trim(),proj:(S.view==='project'||S.view==='folder')?S.proj:(S.view==='tree'&&S.tdir&&S.tdir!=='inbox')?S.tdir:null,day:R.mode==='time'?R.day:null,time:R.mode==='time'?R.time:null,place:R.mode==='place'?R.place:null,pri:4,remind:true});closeSheet();render();toast('Напоминание сохранено');break}
+   tasks.push({id:nid(),title:R.text.trim(),proj:(S.view==='project'||S.view==='folder')?S.proj:(S.view==='tree'&&S.tdir&&S.tdir!=='inbox')?S.tdir:null,day:R.mode==='time'?R.day:null,time:R.mode==='time'?R.time:null,place:R.mode==='place'?R.place:null,pw:R.mode==='place'?(R.pw||'вход'):undefined,pri:4,remind:true});closeSheet();render();toast('Напоминание сохранено');break}
   case 'mkNode':{const nm=$('#nn').value.trim();if(!nm){toast('Введите название');return}const type=S.mk,par=$('#np').value||null;
    nodes.push({id:nid(),parent:par,type,name:nm,open:true,color:type==='folder'?undefined:colors[nodes.length%colors.length]});if(par)byId(nodes,par).open=true;closeSheet();render();toast(type==='folder'?'Папка создана':'Проект создан');break}
   case 'soon':toast('Будет в следующей версии');break;
@@ -1780,7 +1783,7 @@ function reminderList(){const now=Date.now(),out=[];
  tasks.forEach(t=>{if(t.done)return;const p=byId(nodes,t.proj),body=p?p.name:'Входящие';
   if(t.time&&t.day!=null){const [h,m]=t.time.split(':').map(Number),d=dOf(t.day);d.setHours(h,m,0,0);const at=d.getTime()-(t.before??settings.remindBefore)*60000;
    if(at>now)out.push({k:'t',id:t.id,title:t.title,body:(t.before??settings.remindBefore)?('В '+t.time+' · '+body):body,at})}
-  const pl=t.place&&byId(places,t.place);if(pl&&hasLL(pl))out.push({k:'g',id:t.id,title:t.title,body:(pl.when==='выход'?'Вы уходите: ':'Вы на месте: ')+pl.name,lat:pl.lat,lng:pl.lng,r:geoR(pl),exit:pl.when==='выход'})});
+  const pl=t.place&&byId(places,t.place);if(pl&&hasLL(pl))out.push({k:'g',id:t.id,title:t.title,body:((t.pw||pl.when)==='выход'?'Вы уходите: ':'Вы на месте: ')+pl.name,lat:pl.lat,lng:pl.lng,r:geoR(pl),exit:(t.pw||pl.when)==='выход'})});
  return out}
 function syncReminders(){if(!APP)return;try{Android.syncReminders(JSON.stringify(reminderList()))}catch(e){}}
 /* ===== v2: Доска с вертикальными барабанами + Дерево как в файловом менеджере ===== */
