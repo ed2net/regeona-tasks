@@ -609,14 +609,14 @@ html.desk .fmhead{grid-template-columns:minmax(0,1fr) 150px 110px}
 .cd.out{background:var(--bg2)}.cd.out .cdn{color:var(--mut);font-weight:400}
 .cd.sat .cdn{color:#d93b3b}
 .cd.tod .cdn{background:var(--acc);color:#fff;border-radius:50%;width:1.7em;height:1.7em;display:grid;place-items:center}
-.cd.sel{box-shadow:inset 0 0 0 2px var(--acc);background:var(--accs)}
+.cd.csel{box-shadow:inset 0 0 0 2px var(--acc);background:var(--accs)}
 .cd .cbg{position:absolute;top:4px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--acc);color:#fff;font-size:calc(11.5px*var(--z,1));display:grid;place-items:center}
 .cd.late .cbg{background:#d93b3b}
 .cdots{display:flex;gap:3px;margin-top:auto}.cdots i{width:6px;height:6px;border-radius:50%}.cdots .dr{background:#f08a24}.cdots .dd{background:#4caf50}
 .clist{display:none}
 .cday{margin-top:12px}.cdh{display:flex;align-items:center;gap:10px;margin:0 2px 8px;flex-wrap:wrap}.cdh b{font-size:calc(17px*var(--z,1))}.cdh span{color:var(--mut);font-size:calc(13.5px*var(--z,1));flex:1}
 html.desk .cal{padding:0}
-html.desk .cd{min-height:110px;padding:6px 8px;cursor:pointer}html.desk .cd:hover{background:var(--bg2)}html.desk .cd.sel:hover{background:var(--accs)}
+html.desk .cd{min-height:110px;padding:6px 8px;cursor:pointer}html.desk .cd:hover{background:var(--bg2)}html.desk .cd.csel:hover{background:var(--accs)}
 html.desk .clist{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ct{font-style:normal;font-size:12px;line-height:1.35;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,#3f7fd0 14%,var(--card));color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}
 .ct.wk{background:color-mix(in srgb,#2a9d8f 18%,var(--card))}.ct.wt{background:color-mix(in srgb,#8e6cc8 18%,var(--card))}.cmore{font-style:normal;font-size:11.5px;color:var(--mut);padding-left:6px}
@@ -672,6 +672,16 @@ html.desk body.selmode .selbar.bot{display:none}
 .kc:not(.btr) .kchk{position:absolute!important;inset-inline-start:calc(12px*var(--z,1));inset-inline-end:auto;top:50%;transform:translateY(-50%);margin:0!important;width:calc(30px*var(--z,1));height:calc(30px*var(--z,1))}
 .kc:not(.btr) .kt{font-size:calc(18px*var(--z,1));line-height:1.3}
 .kc:not(.btr) .kmeta,.kc:not(.btr) .km{font-size:calc(14.5px*var(--z,1))}
+
+.calbar{justify-content:space-between}
+.cmon{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.cmon .cnb{border:0;width:36px;height:36px}.cml{min-width:9.5em;text-align:center;font-size:calc(16px*var(--z,1));font-weight:700}
+.csum{margin:-4px 2px 8px;justify-content:flex-start}
+.cd.tod{background:light-dark(#fff4d4,#3d3418);box-shadow:inset 0 0 0 2px #f0a020}
+.cd.tod.csel{box-shadow:inset 0 0 0 2px #f0a020,inset 0 0 0 4px var(--acc)}
+.cd.tod .cdn{background:#f0a020}
+.cdh span{white-space:nowrap}
+.cdh b{flex:1 1 100%}
 </style>
 </head>
 <body>
@@ -2081,18 +2091,19 @@ const offOf=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-to
 const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 function calTasks(off){return tasks.filter(t=>!t.parent&&t.day===off)}
 V.cal=function(){const base=S.calM?new Date(S.calM):new Date(today.getFullYear(),today.getMonth(),1);base.setDate(1);
- setHead('Календарь',MONTHS[base.getMonth()]+' '+base.getFullYear());
+ setHead('Календарь','');
  const start=new Date(base);start.setDate(1-base.getDay());
  const wd=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];let cells='';
  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const off=offOf(d),ts=calTasks(off),op=ts.filter(t=>!t.done),dn=ts.length-op.length,rm=op.filter(t=>t.time||t.place).length;
-  const cls=[d.getMonth()!==base.getMonth()?'out':'',off===0?'tod':'',off===S.calSel?'sel':'',op.length&&off<0?'late':'',d.getDay()===6?'sat':''].join(' ');
+  const cls=[d.getMonth()!==base.getMonth()?'out':'',off===0?'tod':'',off===S.calSel?'csel':'',op.length&&off<0?'late':'',d.getDay()===6?'sat':''].join(' ');
   const list=sortT(op).slice(0,3).map(t=>`<i class="ct${t.st==='work'?' wk':t.st==='wait'?' wt':''}" dir="auto">${t.time?esc(t.time)+' ':''}${esc(t.title)}</i>`).join('')+(op.length>3?`<i class="cmore">+${op.length-3}</i>`:'');
   cells+=`<button class="cd ${cls}" data-act="calDay" data-v="${off}" data-col="cal${off}"><span class="cdn">${d.getDate()}</span>${op.length?`<b class="cbg">${op.length}</b>`:''}<span class="cdots">${rm?'<i class="dr"></i>':''}${dn?'<i class="dd"></i>':''}</span><span class="clist">${list}</span></button>`}
  const sel=calTasks(S.calSel),so=sortT(sel.filter(t=>!t.done)),sd=sel.filter(t=>t.done),sdate=dOf(S.calSel);
  const lbl=sdate.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
  const nd=tasks.filter(t=>!t.parent&&!t.done&&t.day==null).length,late=tasks.filter(t=>!t.parent&&!t.done&&t.day!=null&&t.day<0).length;
- return `<div class="cal"><div class="calbar"><button class="cnb" data-act="calNav" data-v="-1" aria-label="Предыдущий месяц">${ic('back')}</button><button class="cnt" data-act="calNav" data-v="0">Сегодня</button><button class="cnb nx" data-act="calNav" data-v="1" aria-label="Следующий месяц">${ic('back')}</button>
-  <span class="csum">${late?`<span class="late">Просрочено: ${late}</span>`:''}${nd?`<span>Без даты: ${nd}</span>`:''}</span></div>
+ return `<div class="cal"><div class="calbar"><div class="cmon"><button class="cnb" data-act="calNav" data-v="-1" aria-label="Предыдущий месяц">${ic('back')}</button><b class="cml">${MONTHS[base.getMonth()]} ${base.getFullYear()}</b><button class="cnb nx" data-act="calNav" data-v="1" aria-label="Следующий месяц">${ic('back')}</button></div>
+  <button class="cnt" data-act="calNav" data-v="0">Сегодня</button></div>
+  ${late||nd?`<div class="csum">${late?`<span class="late">Просрочено: ${late}</span>`:''}${nd?`<span>Без даты: ${nd}</span>`:''}</div>`:''}
   <div class="cgrid">${wd.map((w,i)=>`<span class="cw${i===6?' sat':''}">${w}</span>`).join('')}${cells}</div>
   <div class="cday"><div class="cdh"><b>${esc(lbl.charAt(0).toUpperCase()+lbl.slice(1))}</b><span>${sel.length?plr(so.length,'задача','задачи','задач')+(sd.length?' · выполнено '+sd.length:''):'Задач нет'}</span><button class="badd" data-act="calAdd">${ic('plus')}Добавить</button></div>
   ${so.map(t=>taskRow(t)).join('')}${sd.length?`<div class="sec">Выполнено</div>${sd.map(t=>taskRow(t)).join('')}`:''}</div></div>`};
