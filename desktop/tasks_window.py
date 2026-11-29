@@ -65,7 +65,8 @@ class TasksWindow(QMainWindow):
     def __init__(self, parent=None, app_icon: QIcon | None = None):
         super().__init__(parent)
         self.setWindowTitle("Задачи — Regeona")
-        self.resize(460, 860)
+        self.resize(1360, 860)
+        self.setMinimumSize(1000, 600)
         if app_icon:
             self.setWindowIcon(app_icon)
 
