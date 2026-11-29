@@ -663,6 +663,7 @@ html.desk body.selmode .selbar.bot{display:none}
 .bth,.btab .btr{grid-template-columns:44px minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) 120px 140px minmax(0,1.1fr)!important}
 .btw{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}.btw .mut{color:var(--mut)}
 .mpick .v{font-weight:600}
+.noname{font-style:italic;color:var(--mut)}.dsr{user-select:none}
 </style>
 </head>
 <body>
@@ -1636,7 +1637,7 @@ function act(a,el){
   case 'calDay':{const off=+v;if(off===S.calSel){calDayList(off);break}S.calSel=off;render();break}
   case 'calAdd':{const off=$('#sheet').dataset.kind==='calday'?+$('#sheet').dataset.off:S.calSel;S.qDay=off;S.qProj=null;S.qSt=null;quickAdd();break}
   case 'bView':S.bview=v;lsSet('rt-bview',v);render();break;
-  case 'dsGo':S.tdir=v||null;if(S.view!=='tree')go('tree');else render();$('#main').scrollTop=0;break;
+  case 'dsGo':{const now=Date.now();if(S.dsLast&&S.dsLast.id===v&&now-S.dsLast.t<450&&v!=='inbox'&&kids(v).some(x=>x.type==='folder')){S.dsLast=null;S.topen['ds'+v]=!S.topen['ds'+v];deskSide();break}S.dsLast={id:v,t:now}}S.tdir=v||null;if(S.view!=='tree')go('tree');else render();$('#main').scrollTop=0;break;
   case 'dsTog':S.topen['ds'+v]=!S.topen['ds'+v];deskSide();break;
   case 'syIn':syncLogin();break;
   case 'syOut':askDlg('Выйти из синхронизации?','Данные останутся на этом устройстве, но перестанут обновляться.',()=>syncLogout(),'Выйти',false);break;
@@ -1862,7 +1863,7 @@ function treeItems(dir){const isIn=dir==='inbox';
  const nt=isIn?[]:sortNotes(notes.filter(x=>(x.folder||null)===(dir||null)));
  return{fol,open:sortT(tk.filter(t=>!t.done)),done:tk.filter(t=>t.done),nt}}
 function fmRowFolder(n){const it=treeItems(n.id),cnt=it.fol.length+it.open.length+it.done.length+it.nt.length,a=deepTasks(n.id),dn=a.filter(t=>t.done).length;
- return `<div class="fm" data-act="tdir" data-v="${esc(n.id)}" data-folder="${esc(n.id)}" data-sk="node:${esc(n.id)}">${fmFolder(n)}<div class="fmt"><b dir="auto">${esc(n.name)}</b><span>${plr(cnt,'объект','объекта','объектов')}</span></div>
+ return `<div class="fm" data-act="tdir" data-v="${esc(n.id)}" data-folder="${esc(n.id)}" data-sk="node:${esc(n.id)}">${fmFolder(n)}<div class="fmt"><b dir="auto">${esc(n.name)||'<i class="noname">Без названия</i>'}</b><span>${plr(cnt,'объект','объекта','объектов')}</span></div>
  <div class="fmr">${a.length?`<span class="fmp">${pbar(dn,a.length)}<em>${dn}/${a.length}</em></span>`:''}</div></div>`}
 function fmRowTask(t){const pl=t.place&&byId(places,t.place),subs=tasks.filter(s=>s.parent===t.id),m=[];
  if(t.done)m.push('Выполнено');else if(t.day!=null&&t.day<0)m.push('<span class="late">Просрочено</span>');else if(t.st)m.push(ST_LBL[t.st]);
@@ -2007,7 +2008,7 @@ if(window.DESKTOP){const fired=new Set(lsGet('rt-fired',[]));
 /* вызов из Regeona_Monday: задача по зданию в папку «Monday» */
 function mondayAuto(o){let f=nodes.find(n=>n.type==='folder'&&!n.parent&&n.name==='Monday');
  if(!f){f={id:nid(),parent:null,type:'folder',name:'Monday',open:false,icon:'brief',color:'#e2445c'};nodes.push(f)}
- let sub=f;if(o.mitham){sub=nodes.find(n=>n.parent===f.id&&n.name===o.mitham);if(!sub){sub={id:nid(),parent:f.id,type:'folder',name:o.mitham,open:false};nodes.push(sub)}}return sub.id}
+ let sub=f;const mt=String(o.mitham??'').trim();if(mt){sub=nodes.find(n=>n.parent===f.id&&n.name===mt);if(!sub){sub={id:nid(),parent:f.id,type:'folder',name:mt,open:false};nodes.push(sub)}}return sub.id}
 function mondayCreate(o,folder){const fl=[];[['Адрес',o.address,'text'],['מתחם',o.mitham,'text'],['ארונית',o.cabinet,'text'],['מזהה',o.bid,'text'],['Город',o.city,'text']].forEach(([n,v,t])=>{if(v!=null&&String(v).trim())fl.push({n,t,v:String(v)})});
  (o.fields||[]).forEach(x=>{if(x&&x.n)fl.push({n:x.n,t:x.t||'text',v:x.v??''})});
  const t={id:nid(),title:o.title||o.address||'Задача Monday',proj:folder||mondayAuto(o),day:o.day??0,time:o.time||undefined,pri:4,fields:fl,notes:o.notes||'',who:o.worker||undefined};tasks.push(t);return t}
@@ -2037,13 +2038,14 @@ window.__syncNow=()=>syncSoon(10);
 /* ===== Компьютерная версия: боковая панель, правая панель задачи, таблица ===== */
 const isDesk=()=>!!window.DESKTOP||innerWidth>=1000;
 function deskMode(){const on=isDesk();document.documentElement.classList.toggle('desk',on);return on}
-function deskSide(){const el=document.getElementById('dside');if(!el||!isDesk())return;if(S.view==='tree'&&S.tdir&&S.tdir!=='inbox'){let c=byId(nodes,S.tdir);while(c&&c.parent){S.topen['ds'+c.parent]=true;c=byId(nodes,c.parent)}}
+function deskSide(){const el=document.getElementById('dside');if(!el||!isDesk())return;if(S.view==='tree'&&S.tdir&&S.tdir!=='inbox'&&S.dsAuto!==S.tdir){S.dsAuto=S.tdir;let c=byId(nodes,S.tdir);while(c&&c.parent){S.topen['ds'+c.parent]=true;c=byId(nodes,c.parent)}}
  const open=t=>t.filter(x=>!x.done).length;
  const row=(n,d)=>{const k=kids(n.id).filter(x=>x.type==='folder'),op=k.length&&S.topen['ds'+n.id],a=deepTasks(n.id),on=S.view==='tree'&&S.tdir===n.id;
-  return `<div class="dsr${on?' on':''}" style="--d:${d}" data-act="dsGo" data-v="${esc(n.id)}" data-folder="${esc(n.id)}">${k.length?`<span class="dsc${op?' o':''}" data-act="dsTog" data-v="${esc(n.id)}">${ic('chev')}</span>`:'<span class="dsc"></span>'}${fmFolder(n,'xs')}<span class="dsn" dir="auto">${esc(n.name)}</span>${a.length?`<em>${open(a)||'✓'}</em>`:''}</div>`+(op?sortN(k).map(c=>row(c,d+1)).join(''):'')};
+  return `<div class="dsr${on?' on':''}" style="--d:${d}" data-act="dsGo" data-v="${esc(n.id)}" data-folder="${esc(n.id)}">${k.length?`<span class="dsc${op?' o':''}" data-act="dsTog" data-v="${esc(n.id)}">${ic('chev')}</span>`:'<span class="dsc"></span>'}${fmFolder(n,'xs')}<span class="dsn" dir="auto">${esc(n.name)||'Без названия'}</span>${a.length?`<em>${open(a)||'✓'}</em>`:''}</div>`+(op?sortN(k).map(c=>row(c,d+1)).join(''):'')};
  const inb=tasks.filter(t=>!t.parent&&!t.proj);
  el.innerHTML=`<div class="dsh">Папки</div><div class="dsr${S.view==='tree'&&S.tdir==='inbox'?' on':''}" style="--d:0" data-act="dsGo" data-v="inbox" data-inbox="1"><span class="dsc"></span><span class="fmfw xs">${ic('inbox')}</span><span class="dsn">Входящие</span>${open(inb)?`<em>${open(inb)}</em>`:''}</div>`+sortN(nodes.filter(n=>!n.parent&&n.type==='folder')).map(n=>row(n,0)).join('')}
 addEventListener('resize',()=>{const was=document.documentElement.classList.contains('desk');if(deskMode()!==was)render()});
+document.addEventListener('dblclick',e=>{const el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest&&el.closest('#dside .dsr[data-v]');if(!r||r.dataset.v==='inbox')return;const id=r.dataset.v;if(!kids(id).some(x=>x.type==='folder'))return;e.preventDefault();S.topen['ds'+id]=!S.topen['ds'+id];S.dsHold=id;deskSide()});
 document.addEventListener('keydown',e=>{if(!isDesk())return;const tag=(e.target.tagName||'');const typing=tag==='INPUT'||tag==='TEXTAREA'||e.target.isContentEditable;
  if(e.key==='Escape'){if(document.getElementById('dlg').classList.contains('on'))return;if($('#sheet').classList.contains('on')){closeSheetCore();e.preventDefault()}else if(S.sel){selExit();e.preventDefault()}return}
  if(typing)return;
