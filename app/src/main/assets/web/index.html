@@ -657,6 +657,12 @@ html.desk .board2 .kc.sel{box-shadow:0 0 0 2.5px var(--acc),0 6px 18px #2a6db233
 html.desk .board2 .btab .btr.sel{box-shadow:inset 4px 0 0 var(--acc)!important;background:var(--accs)!important}
 html.desk body.selmode .selbar.bot{display:none}
 .verline{margin:10px 2px 0;color:var(--mut);font-size:calc(13px*var(--z,1))}.dbrand small{font-weight:400;font-size:12px;opacity:.7;margin-inline-start:6px}
+
+.whorow{display:flex;align-items:center;gap:8px}.whorow .f{flex:1;margin:0}.whoic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accs);color:var(--acc);flex:none}.whoic svg{width:19px;height:19px}
+.whoch{margin-top:8px}
+.bth,.btab .btr{grid-template-columns:44px minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) 120px 140px minmax(0,1.1fr)!important}
+.btw{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext}.btw .mut{color:var(--mut)}
+.mpick .v{font-weight:600}
 </style>
 </head>
 <body>
@@ -685,6 +691,7 @@ html.desk body.selmode .selbar.bot{display:none}
 </div>
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-fmf" viewBox="0 0 64 52"><path d="M3 7a4 4 0 0 1 4-4h15.5a3 3 0 0 1 2.1.9L30 9h27a4 4 0 0 1 4 4v33a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z" style="fill:color-mix(in srgb,var(--fcol) 78%,#000)"/><rect x="8" y="9" width="46" height="30" rx="2" fill="#fff"/><rect x="10" y="12.5" width="44" height="28" rx="2" fill="#eef0f2"/><path d="M1.5 19.5a4 4 0 0 1 4-4h53a4 4 0 0 1 4 4V46a4 4 0 0 1-4 4h-53a4 4 0 0 1-4-4z" style="fill:var(--fcol)"/><path d="M1.5 19.5a4 4 0 0 1 4-4h53a4 4 0 0 1 4 4v2h-61z" fill="#fff" opacity=".18"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
   <symbol id="i-tree" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="5" rx="1.2"/><rect x="13" y="10" width="8" height="5" rx="1.2"/><rect x="13" y="17" width="8" height="5" rx="1.2"/><path d="M6.5 8v11.5H13M6.5 12.5H13"/></symbol>
   <symbol id="i-copy2" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4.5A1.5 1.5 0 0 0 14.5 3h-9A1.5 1.5 0 0 0 4 4.5v10A1.5 1.5 0 0 0 5.5 16H6"/></symbol>
@@ -991,6 +998,7 @@ function detail(id){
  openSheet('Задача',`<div style="display:flex;gap:12px;align-items:flex-start" class="task p${t.pri}${t.done?' done':''}" data-id="${esc(t.id)}"><button class="chk" data-act="toggle" style="margin-top:8px"></button><textarea class="ttl" id="ttl" dir="auto" rows="1" data-act="rename">${esc(t.title)}</textarea></div>
  <div class="lbl">Заметки</div><textarea class="notes" dir="auto">${esc(t.notes||'')}</textarea>
 ${fieldsHtml(t)}
+ ${whoHtml(t)}
  <div class="lbl">Статус</div><div class="seg">${[['','Новая'],['work','В работе'],['wait','В ожидании']].map(([k,l])=>`<button class="${(t.st||'')===k?'on':''}" data-act="setSt" data-v="${k}">${l}</button>`).join('')}</div>
  <div class="lbl">Срок</div><div class="seg">${dayBtn(0,'Сегодня')}${dayBtn(1,'Завтра')}${dayBtn(7,'+7 дней')}<button class="${t.day==null?'on':''}" data-act="setDay" data-v="">Без даты</button></div>
  <div class="lbl">Напоминания</div>
@@ -1168,6 +1176,7 @@ function kCard(t){const p=byId(nodes,t.proj),subs=tasks.filter(s=>s.parent===t.i
  if(pl)m.push(`<span>${ic('pin')}${esc(pl.name)}</span>`);
  if(subs.length)m.push(`<span>${ic('list')}${dn}/${subs.length}</span>`);
  if(ph)m.push(`<span>${ic('camera')}${ph}</span>`);
+ if(t.who)m.push(`<span>${ic('user')}${esc(t.who)}</span>`);
  if(blockers(t).length&&!t.done)m.push(`<span class="late">${ic('lock')}ждёт «${esc(blockers(t)[0].title.slice(0,18))}»</span>`);
  if(t.repeat)m.push(`<span>${ic('rep')}</span>`);
  (t.labels||[]).forEach(l=>m.push(`<span>${ic('tag')}${esc(l)}</span>`));
@@ -1619,6 +1628,8 @@ function act(a,el){
   case 'bf':S.bf=v;S.tree=null;render();break;
   case 'ftree':S.tree=S.tree===v?null:v;renderTree();break;
   case 'selX':selExit();break;
+  case 'mPick':mondayDo(v);break;
+  case 'setWho':{const t=T();if(!t)break;t.who=v||undefined;refresh();break}
   case 'setFf':settings.ff=v;applyLook2();render();break;
   case 'setNav':settings.nav=v;applyLook2();render();break;
   case 'calNav':{const b=S.calM?new Date(S.calM):new Date(today.getFullYear(),today.getMonth(),1);if(+v===0){S.calM=null;S.calSel=0}else{b.setMonth(b.getMonth()+(+v));S.calM=b.getTime()}render();break}
@@ -1855,7 +1866,7 @@ function fmRowFolder(n){const it=treeItems(n.id),cnt=it.fol.length+it.open.lengt
  <div class="fmr">${a.length?`<span class="fmp">${pbar(dn,a.length)}<em>${dn}/${a.length}</em></span>`:''}</div></div>`}
 function fmRowTask(t){const pl=t.place&&byId(places,t.place),subs=tasks.filter(s=>s.parent===t.id),m=[];
  if(t.done)m.push('Выполнено');else if(t.day!=null&&t.day<0)m.push('<span class="late">Просрочено</span>');else if(t.st)m.push(ST_LBL[t.st]);
- if(!t.done&&blockers(t).length)m.push('<span class="late">🔒 ждёт «'+esc(blockers(t)[0].title)+'»</span>');if(t.time)m.push(esc(t.time));if(pl)m.push(esc(pl.name));if(subs.length)m.push(subs.filter(s=>s.done).length+'/'+subs.length);
+ if(!t.done&&blockers(t).length)m.push('<span class="late">🔒 ждёт «'+esc(blockers(t)[0].title)+'»</span>');if(t.who)m.push('👷 '+esc(t.who));if(t.time)m.push(esc(t.time));if(pl)m.push(esc(pl.name));if(subs.length)m.push(subs.filter(s=>s.done).length+'/'+subs.length);
  if(!m.length)m.push(t.remind||t.place?'Напоминание':'Задача');
  return `<div class="fm task${t.done?' done':''}" data-act="open" data-id="${esc(t.id)}" data-sk="task:${esc(t.id)}">${fmTile(t)}<div class="fmt"><b dir="auto">${esc(t.title)}</b><span>${m.join(' · ')}</span></div><div class="fmr"><em>${t.day!=null?dmy(dOf(t.day)):''}</em></div></div>`}
 function fmRowNote(x){const it=x.items||[];
@@ -1884,7 +1895,7 @@ function propsSheet(){const sel=S.sel||[],nds=sel.filter(x=>x.k==='node').map(x=
  if(sel.length===1&&nds.length){const n=nds[0];head=`${fmFolder(n)}<div><b dir="auto">${esc(n.name)}</b><small dir="auto">${esc(n.parent?pathOf(n.parent):'Верхний уровень')}</small></div>`;
   info=row('Подпапок внутри',kids(n.id).length+(subF>kids(n.id).length?' (всего '+subF+')':''))+row('Заметок',allN)}
  else if(sel.length===1&&tks.length){const t=tks[0],pf=t.proj&&byId(nodes,t.proj),subs=tasks.filter(z=>z.parent===t.id);head=`${fmTile(t)}<div><b dir="auto">${esc(t.title)}</b><small dir="auto">${pf?esc(pathOf(pf.id)):'Входящие'}</small></div>`;
-  info=row('Статус',t.done?'Выполнено':t.day!=null&&t.day<0?'Просрочено':ST_LBL[t.st]||'Новая')+row('Срок',t.day!=null?dmy(dOf(t.day))+(t.time?' · '+esc(t.time):''):'Без даты')+(t.remind||t.place?row('Напоминание',t.place&&byId(places,t.place)?'по месту: '+esc(byId(places,t.place).name):'по времени'):'')+(subs.length?row('Подзадачи',subs.filter(z=>z.done).length+' из '+subs.length):'')+((t.photos||[]).length?row('Фото',t.photos.length):'')+((t.labels||[]).length?row('Метки',t.labels.map(esc).join(', ')):'');
+  info=(t.who?row('Исполнитель',esc(t.who)):'')+row('Статус',t.done?'Выполнено':t.day!=null&&t.day<0?'Просрочено':ST_LBL[t.st]||'Новая')+row('Срок',t.day!=null?dmy(dOf(t.day))+(t.time?' · '+esc(t.time):''):'Без даты')+(t.remind||t.place?row('Напоминание',t.place&&byId(places,t.place)?'по месту: '+esc(byId(places,t.place).name):'по времени'):'')+(subs.length?row('Подзадачи',subs.filter(z=>z.done).length+' из '+subs.length):'')+((t.photos||[]).length?row('Фото',t.photos.length):'')+((t.labels||[]).length?row('Метки',t.labels.map(esc).join(', ')):'');
   openSheet('Свойства',`<div class="phd">${head}</div><div class="pbox">${info}</div>`);return}
  else if(sel.length===1&&nts.length){const x=nts[0],it=x.items||[],f=x.folder&&byId(nodes,x.folder);head=`<span class="fdocw"><span class="fdoc2">${ic(it.length?'checklist':'doc')}</span></span><div><b dir="auto">${esc(x.title||'Без названия')}</b><small dir="auto">${f?esc(pathOf(f.id)):'Без папки'}</small></div>`;
   info=row('Тип',it.length?'Чек-лист':'Заметка')+(it.length?row('Пункты',it.filter(i=>i.done).length+' из '+it.length+' отмечено'):row('Символов',(x.body||'').length))+row('Изменена',x.upd?dmy(new Date(x.upd)):'—');
@@ -1994,13 +2005,33 @@ setInterval(()=>{if(SY.user&&!document.hidden)syncSoon(10)},60000);
 if(window.DESKTOP){const fired=new Set(lsGet('rt-fired',[]));
  setInterval(()=>{const now=Date.now();reminderList().forEach(r=>{if(r.k!=='t')return;const key=r.id+'@'+r.at;if(fired.has(key))return;if(r.at<=now+15000&&r.at>now-600000){fired.add(key);lsSet('rt-fired',[...fired].slice(-300));console.log('__RT_NOTIFY__'+JSON.stringify({id:r.id,title:r.title,body:r.body}))}})},15000)}
 /* вызов из Regeona_Monday: задача по зданию в папку «Monday» */
-window.__mondayTask=function(o){o=o||{};let f=nodes.find(n=>n.type==='folder'&&!n.parent&&n.name==='Monday');
+function mondayAuto(o){let f=nodes.find(n=>n.type==='folder'&&!n.parent&&n.name==='Monday');
  if(!f){f={id:nid(),parent:null,type:'folder',name:'Monday',open:false,icon:'brief',color:'#e2445c'};nodes.push(f)}
- let sub=f;if(o.mitham){sub=nodes.find(n=>n.parent===f.id&&n.name===o.mitham);if(!sub){sub={id:nid(),parent:f.id,type:'folder',name:o.mitham,open:false};nodes.push(sub)}}
- const fl=[];[['Адрес',o.address,'text'],['מתחם',o.mitham,'text'],['ארונית',o.cabinet,'text'],['מזהה',o.bid,'text'],['Город',o.city,'text']].forEach(([n,v,t])=>{if(v!=null&&String(v).trim())fl.push({n,t,v:String(v)})});
+ let sub=f;if(o.mitham){sub=nodes.find(n=>n.parent===f.id&&n.name===o.mitham);if(!sub){sub={id:nid(),parent:f.id,type:'folder',name:o.mitham,open:false};nodes.push(sub)}}return sub.id}
+function mondayCreate(o,folder){const fl=[];[['Адрес',o.address,'text'],['מתחם',o.mitham,'text'],['ארונית',o.cabinet,'text'],['מזהה',o.bid,'text'],['Город',o.city,'text']].forEach(([n,v,t])=>{if(v!=null&&String(v).trim())fl.push({n,t,v:String(v)})});
  (o.fields||[]).forEach(x=>{if(x&&x.n)fl.push({n:x.n,t:x.t||'text',v:x.v??''})});
- const t={id:nid(),title:o.title||o.address||'Задача Monday',proj:sub.id,day:o.day??0,time:o.time||undefined,pri:4,fields:fl,notes:o.notes||''};tasks.push(t);
- render();persistNow();syncSoon(300);if(o.open===false)return t.id;if(S.view!=='tree'){S.tdir=sub.id}detail(t.id);return t.id};
+ const t={id:nid(),title:o.title||o.address||'Задача Monday',proj:folder||mondayAuto(o),day:o.day??0,time:o.time||undefined,pri:4,fields:fl,notes:o.notes||'',who:o.worker||undefined};tasks.push(t);return t}
+function mondayWorkers(ws){if(!Array.isArray(ws)||!ws.length)return;const m=new Map((settings.workers||[]).map(w=>[w.name,w]));ws.forEach(w=>{if(w&&w.name)m.set(w.name,{name:w.name,crew:w.crew||'',phone:w.phone||''})});settings.workers=[...m.values()]}
+function mondayPick(list){S.mPend=list;const last=lsGet('rt-mlast',''),lf=last&&byId(nodes,last),o=list[0],n=list.length;
+ const walk=(pid,d)=>sortN(kids(pid).filter(x=>x.type==='folder')).map(x=>`<button class="row qf" style="padding-inline-start:${12+d*22}px" data-act="mPick" data-v="${esc(x.id)}"><span class="k">${fmFolder(x,'xs')}</span><span class="v" dir="auto">${esc(x.name)}</span></button>`+walk(x.id,d+1)).join('');
+ openSheet(n>1?`Куда добавить ${plr(n,'задачу','задачи','задач')}`:'Куда добавить задачу',
+  `<div class="hint" style="margin-top:0" dir="auto">${esc(n>1?n+' зданий':(o.address||o.title||''))}</div>
+  <button class="row qf mpick" data-act="mPick" data-v="__auto"><span class="k">${ic('brief')}</span><span class="v">Monday${o.mitham&&n===1?' › '+esc(o.mitham):' › по מתחם'}<small class="sm">по умолчанию — папка создастся сама</small></span></button>
+  ${lf?`<button class="row qf mpick" data-act="mPick" data-v="${esc(lf.id)}"><span class="k">${fmFolder(lf,'xs')}</span><span class="v" dir="auto">${esc(pathOf(lf.id))}<small class="sm">куда добавляли в прошлый раз</small></span></button>`:''}
+  <div class="lbl">Все папки</div>${walk(null,0)}<button class="row qf" data-act="mPick" data-v="__inbox"><span class="k">${ic('inbox')}</span><span class="v">Входящие</span></button>`);$('#sheet').dataset.kind='mpick'}
+function mondayDo(target){const list=S.mPend||[];S.mPend=null;if(!list.length)return;if(target&&target!=='__auto'&&target!=='__inbox')lsSet('rt-mlast',target);
+ const made=list.map(o=>mondayCreate(o,target==='__auto'?null:target==='__inbox'?null:target));if(target==='__inbox')made.forEach(t=>t.proj=null);
+ render();persistNow();syncSoon(300);if(made.length===1){detail(made[0].id)}else{closeSheetCore();const pf=made[0].proj;S.tdir=pf||'inbox';go('tree');toast('Добавлено задач: '+made.length)}}
+window.__mondayTask=function(o){o=o||{};mondayWorkers(o.workers);if(o.open===false){const t=mondayCreate(o,null);render();persistNow();syncSoon(300);return t.id}mondayPick([o]);return ''};
+window.__mondayTasks=function(list,workers){mondayWorkers(workers);if(Array.isArray(list)&&list.length)mondayPick(list)};
+/* исполнитель (קבלן) */
+function whoNames(){const m=new Set();(settings.workers||[]).forEach(w=>w.name&&m.add(w.name));tasks.forEach(t=>t.who&&m.add(t.who));return [...m]}
+function whoPhone(n){const w=(settings.workers||[]).find(x=>x.name===n);return w&&w.phone?String(w.phone).replace(/[^\d+]/g,''):''}
+function whoHtml(t){const names=whoNames(),ph=t.who&&whoPhone(t.who),wa=ph?(ph.startsWith('0')?'972'+ph.slice(1):ph.replace('+','')):'';
+ const txt=encodeURIComponent([t.title,...(t.fields||[]).filter(f=>f.v&&f.t!=='check').map(f=>f.n+': '+f.v),t.day!=null?'Срок: '+dayLbl(t.day)+(t.time?' '+t.time:''):''].filter(Boolean).join('\n'));
+ return `<div class="lbl">Исполнитель · <span dir="rtl">קבלן</span></div><div class="whorow"><span class="whoic">${ic('user')}</span><input class="f" id="whoIn" dir="auto" list="whoL" value="${esc(t.who||'')}" autocomplete="off"><datalist id="whoL">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>${wa?`<a class="fgo" href="https://wa.me/${wa}?text=${txt}" target="_blank" rel="noopener" aria-label="WhatsApp">${ic('ext')}</a>`:''}${t.who?`<button class="fdel" data-act="setWho" data-v="" aria-label="Убрать">${ic('x')}</button>`:''}</div>
+ ${names.length?`<div class="chips whoch">${names.filter(n=>n!==t.who).slice(0,8).map(n=>`<button class="chip" data-act="setWho" data-v="${esc(n)}">${ic('user')}${esc(n)}</button>`).join('')}</div>`:''}`}
+document.addEventListener('change',e=>{if(e.target.id!=='whoIn')return;const t=byId(tasks,$('#sheet').dataset.task);if(!t)return;t.who=e.target.value.trim()||undefined;render();detail(t.id)});
 window.__syncNow=()=>syncSoon(10);
 
 /* ===== Компьютерная версия: боковая панель, правая панель задачи, таблица ===== */
@@ -2059,9 +2090,9 @@ function calDayList(off){S.calSel=off;const ts=calTasks(off),so=sortT(ts.filter(
 S.bview=lsGet('rt-bview','cards');
 function bTable(list){if(!list.length)return '';const pr=t=>{const p=t.proj&&byId(nodes,t.proj);return p?`<span class="btf">${fmFolder(p,'xs')}<span dir="auto">${esc(p.name)}</span></span>`:'<span class="btf mut">Входящие</span>'};
  const st=t=>t.done?'<span class="bst dn">Выполнено</span>':t.day!=null&&t.day<0?'<span class="bst lt">Просрочено</span>':t.st==='work'?'<span class="bst wk">В работе</span>':t.st==='wait'?'<span class="bst wt">В ожидании</span>':'<span class="bst nw">Новая</span>';
- return `<div class="btab"><div class="bth"><span></span><span>Задача</span><span>Папка</span><span>Статус</span><span>Срок</span><span>Поля</span></div>${list.map(t=>{const subs=tasks.filter(s=>s.parent===t.id),bl=blockers(t);
+ return `<div class="btab"><div class="bth"><span></span><span>Задача</span><span>Папка</span><span>Исполнитель</span><span>Статус</span><span>Срок</span><span>Поля</span></div>${list.map(t=>{const subs=tasks.filter(s=>s.parent===t.id),bl=blockers(t);
   return `<div class="kc btr${t.done?' done':''}" data-act="open" data-id="${esc(t.id)}"><button class="kchk${t.done?' on':''}" data-act="toggle" aria-label="Выполнить">${t.done?ic('check'):''}</button>
-  <span class="btt" dir="auto">${bl.length&&!t.done?ic('lock'):''}${esc(t.title)}${subs.length?` <em>${subs.filter(s=>s.done).length}/${subs.length}</em>`:''}</span>${pr(t)}${st(t)}
+  <span class="btt" dir="auto">${bl.length&&!t.done?ic('lock'):''}${esc(t.title)}${subs.length?` <em>${subs.filter(s=>s.done).length}/${subs.length}</em>`:''}</span>${pr(t)}<span class="btw" dir="auto">${t.who?esc(t.who):'<span class="mut">—</span>'}</span>${st(t)}
   <span class="btd${t.day!=null&&t.day<0&&!t.done?' late':''}">${t.day!=null?esc(dayLbl(t.day)):'—'}${t.time?' · '+esc(t.time):''}</span><span class="btfl" dir="auto">${(t.fields||[]).filter(f=>f.v).slice(0,2).map(f=>esc(f.n)+': '+esc(f.t==='check'?'✓':String(f.v))).join(' · ')}</span></div>`}).join('')}</div>`}
 /* ===== Внешний вид: шрифт и цвет меню ===== */
 const FONTS=[['','Системный','var(--ff0)'],['round','Округлый','Verdana,Tahoma,"Noto Sans Hebrew",sans-serif'],['narrow','Узкий','"Arial Narrow","Roboto Condensed","Segoe UI",sans-serif'],['serif','С засечками','Georgia,"Noto Serif","Noto Serif Hebrew",serif'],['mono','Моноширинный','Consolas,"Roboto Mono","Noto Sans Mono",monospace']];

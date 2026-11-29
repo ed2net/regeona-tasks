@@ -149,14 +149,21 @@ class TasksWindow(QMainWindow):
     def create_monday_task(self, *, address: str, mitham: str = "", cabinet: str = "",
                            bid: str = "", city: str = "", title: str = "", notes: str = "",
                            day: int | None = 0, extra_fields: list[dict] | None = None,
-                           open_editor: bool = True):
+                           open_editor: bool = True, worker: str = "", workers: list[dict] | None = None):
         """Создаёт задачу в папке Monday › <מתחם> и открывает её для правки."""
         o = {"address": address, "mitham": mitham, "cabinet": cabinet, "bid": bid,
              "city": city, "title": title or address, "notes": notes, "day": day,
-             "fields": extra_fields or [], "open": open_editor}
+             "fields": extra_fields or [], "open": open_editor, "worker": worker,
+             "workers": workers or []}
         if open_editor:
             self.show_tasks()
         self._js(f"window.__mondayTask && window.__mondayTask({json.dumps(o, ensure_ascii=False)})")
+
+    def create_monday_tasks(self, items: list[dict], workers: list[dict] | None = None):
+        """Несколько зданий сразу: один выбор папки, по задаче на здание."""
+        self.show_tasks()
+        self._js(f"window.__mondayTasks && window.__mondayTasks({json.dumps(items, ensure_ascii=False)},"
+                 f"{json.dumps(workers or [], ensure_ascii=False)})")
 
     def shutdown(self):
         self.tray.hide()
