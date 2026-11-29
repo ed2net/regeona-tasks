@@ -656,6 +656,7 @@ html.desk .cdh b{width:100%}html.desk .cdh span{flex:1}
 html.desk .board2 .kc.sel{box-shadow:0 0 0 2.5px var(--acc),0 6px 18px #2a6db233!important;background:var(--accs)!important}
 html.desk .board2 .btab .btr.sel{box-shadow:inset 4px 0 0 var(--acc)!important;background:var(--accs)!important}
 html.desk body.selmode .selbar.bot{display:none}
+.verline{margin:10px 2px 0;color:var(--mut);font-size:calc(13px*var(--z,1))}.dbrand small{font-weight:400;font-size:12px;opacity:.7;margin-inline-start:6px}
 </style>
 </head>
 <body>
@@ -664,7 +665,7 @@ html.desk body.selmode .selbar.bot{display:none}
   <div class="sub" id="subt"></div>
   <main id="main"></main>
   <button class="fab" id="fab" aria-label="Новая задача"><svg class="i"><use href="#i-plus"/></svg></button>
-  <div id="dleft"><div class="dbrand"><svg class="fmf" viewBox="0 0 64 52" style="--fcol:#e3aa60"><use href="#i-fmf"/></svg><b>Regeona Tasks</b><i class="sdot" id="syncDot"></i></div><button class="dadd" data-act="qa"><svg class="i"><use href="#i-plus"/></svg>Новая задача</button>
+  <div id="dleft"><div class="dbrand"><svg class="fmf" viewBox="0 0 64 52" style="--fcol:#e3aa60"><use href="#i-fmf"/></svg><b>Regeona Tasks<small id="dver"></small></b><i class="sdot" id="syncDot"></i></div><button class="dadd" data-act="qa"><svg class="i"><use href="#i-plus"/></svg>Новая задача</button>
   <nav id="nav">
     <button data-v="board" class="on"><svg class="i"><use href="#i-layers"/></svg><span>Доска</span></button>
     <button data-v="tree"><svg class="i"><use href="#i-tree"/></svg><span>Дерево</span></button>
@@ -1079,6 +1080,7 @@ V.settings=function(){setHead('Настройки','');
  const t3=sortT(tasks.filter(t=>!t.parent&&t.day===0&&!t.done)).slice(0,3);
  return `<div style="padding:0 18px 24px">
  <div class="lbl">Синхронизация с компьютером</div>${syncBoxHtml()}
+ <div class="verline">Regeona Tasks ${APP_VER||'(веб-версия)'}</div>
  <div class="lbl">Размер шрифта</div>${seg('setFs',settings.fs,[['s','Мелкий'],['m','Обычный'],['l','Крупный'],['xl','Очень крупный']])}
  <div class="lbl">Цвет интерфейса</div><div class="pals">${PALS.map(([k,n,a,b])=>`<button class="pal${settings.pal===k?' on':''}" data-act="setPal" data-v="${k}"><i style="background:linear-gradient(135deg,${b} 50%,${a} 50%)"></i><span>${n}</span></button>`).join('')}</div>
  <div class="lbl">Шрифт</div>${seg('setFf',settings.ff||'',FONTS.map(([k,n])=>[k,n]))}
@@ -2073,6 +2075,7 @@ applyLook2();
 /* правая панель сдвигает содержимое (компьютер) */
 new MutationObserver(()=>{const on=$('#sheet').classList.contains('on');$('#app').classList.toggle('shon',on)}).observe($('#sheet'),{attributes:true,attributeFilter:['class']});
 
+const APP_VER='__APP_VER__'.indexOf('__')===0?'':'__APP_VER__';
 const __render=render;render=function(){deskMode();__render();persist();selPaint();try{deskSide()}catch(e){}if(S.view==='places')setTimeout(initPlacesMap,30)};
 document.addEventListener('input',()=>persist(),true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persistNow()});
@@ -2111,6 +2114,7 @@ function permRows(){if(!APP)return '';let st={};try{st=JSON.parse(Android.permSt
   +`<button class="row" data-act="testNotif"><span class="k">${ic('bell')}</span><span class="v">Проверить уведомление</span><span class="r">${ic('chev')}</span></button>`}
 
 render();
+try{if(APP_VER){document.getElementById('dver').textContent=' '+APP_VER;document.title='Regeona Tasks '+APP_VER}}catch(e){}
 setTimeout(()=>{try{syncInit()}catch(e){}},400);
 }
 </script>

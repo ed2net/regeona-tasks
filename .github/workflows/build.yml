@@ -23,22 +23,25 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Stamp version
+        run: sed -i "s/__APP_VER__/1.0.${{ github.run_number }}/g" app/src/main/assets/web/index.html
+
       - name: Build APK
         run: gradle :app:assembleRelease --no-daemon --stacktrace
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk RegeonaTasks.apk
+        run: cp app/build/outputs/apk/release/app-release.apk RegeonaTasks_1.0.${{ github.run_number }}.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RegeonaTasks
-          path: RegeonaTasks.apk
+          name: RegeonaTasks_1.0.${{ github.run_number }}
+          path: RegeonaTasks_1.0.${{ github.run_number }}.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Regeona Tasks 1.0.${{ github.run_number }}
-          body: "Скачайте RegeonaTasks.apk ниже и установите на телефон."
-          files: RegeonaTasks.apk
+          body: "Regeona Tasks 1.0.${{ github.run_number }} — скачайте RegeonaTasks_1.0.${{ github.run_number }}.apk ниже и установите на телефон."
+          files: RegeonaTasks_1.0.${{ github.run_number }}.apk
           make_latest: true
