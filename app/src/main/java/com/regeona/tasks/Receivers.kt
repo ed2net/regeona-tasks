@@ -18,8 +18,9 @@ class GeofenceReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         val ev = GeofencingEvent.fromIntent(intent) ?: return
         if (ev.hasError()) return
+        val exited = ev.geofenceTransition == com.google.android.gms.location.Geofence.GEOFENCE_TRANSITION_EXIT
         ev.triggeringGeofences?.forEach { g ->
-            val t = Reminders.titleFor(ctx, g.requestId) ?: return@forEach
+            val t = Reminders.geoText(ctx, g.requestId, exited) ?: return@forEach
             Notifs.show(ctx, ("g" + g.requestId).hashCode(), t.first, t.second, g.requestId)
         }
     }

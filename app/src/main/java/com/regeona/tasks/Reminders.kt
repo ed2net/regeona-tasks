@@ -52,7 +52,8 @@ object Reminders {
                 "g" -> {
                     if (fences.size < 95) {
                         val radius = o.optDouble("r", 150.0).toFloat().coerceIn(25f, 300f)
-                        val transition = if (o.optBoolean("exit")) Geofence.GEOFENCE_TRANSITION_EXIT else Geofence.GEOFENCE_TRANSITION_ENTER
+                        val transition = if (o.optBoolean("both")) (Geofence.GEOFENCE_TRANSITION_ENTER or Geofence.GEOFENCE_TRANSITION_EXIT)
+                            else if (o.optBoolean("exit")) Geofence.GEOFENCE_TRANSITION_EXIT else Geofence.GEOFENCE_TRANSITION_ENTER
                         fences.add(
                             Geofence.Builder()
                                 .setRequestId(id)
@@ -87,6 +88,27 @@ object Reminders {
     fun resync(ctx: Context) {
         val json = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_JSON, "[]") ?: "[]"
         sync(ctx, json)
+    }
+
+    /** Текст уведомления по месту с учётом того, вошли или вышли. */
+    fun geoText(ctx: Context, id: String, exited: Boolean): Pair<String, String>? {
+        val json = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY_JSON, "[]") ?: "[]"
+        return try {
+            val arr = JSONArray(json)
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                if (o.optString("k") == "g" && o.optString("id") == id) {
+                    val place = o.optString("place")
+                    val body = if (o.optBoolean("both") && place.isNotEmpty())
+                        (if (exited) "Вы уходите: " else "Вы на месте: ") + place
+                    else o.optString("body")
+                    return Pair(o.optString("title"), body)
+                }
+            }
+            null
+        } catch (e: Exception) {
+            null
+        }
     }
 
     fun titleFor(ctx: Context, id: String): Pair<String, String>? {
