@@ -6,6 +6,7 @@
 <title>Regeona Tasks</title>
 <link rel="stylesheet" href="leaflet/leaflet.css">
 <script src="leaflet/leaflet.js"></script>
+<script src="supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Roboto:wght@400;500;700&family=Lora:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -524,6 +525,12 @@ body.selmode .ov{z-index:9}body.selmode .sheet{z-index:10}
 
 .fmadd{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;scrollbar-width:none;background:var(--card);border-bottom:1px solid var(--line)}
 .fmadd button{flex:none;display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:10px;background:var(--accs);color:var(--acc);font-weight:600;font-size:calc(14px*var(--z,1))}.fmadd button:first-child{background:var(--acc);color:#fff}.fmadd svg{width:16px;height:16px}
+
+.sybox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.syst{display:flex;align-items:center;gap:10px}.syst b{display:block;font-weight:600}.syst small{display:block;color:var(--mut);font-size:calc(13px*var(--z,1))}
+.sdot{width:12px;height:12px;border-radius:50%;flex:none;background:#9aa4ae}.sdot.ok{background:#4caf50}.sdot.busy{background:#f0a020;animation:sdp 1s infinite}.sdot.err{background:#d93b3b}
+@keyframes sdp{50%{opacity:.35}}
+.sybox .btn{flex:1}
 </style>
 </head>
 <body>
@@ -942,6 +949,7 @@ V.settings=function(){setHead('Настройки','');
  const seg=(act,cur,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button class="${String(cur)===String(v)?'on':''}" data-act="${act}" data-v="${v}">${l}</button>`).join('')}</div>`;
  const t3=sortT(tasks.filter(t=>!t.parent&&t.day===0&&!t.done)).slice(0,3);
  return `<div style="padding:0 18px 24px">
+ <div class="lbl">Синхронизация с компьютером</div>${syncBoxHtml()}
  <div class="lbl">Размер шрифта</div>${seg('setFs',settings.fs,[['s','Мелкий'],['m','Обычный'],['l','Крупный'],['xl','Очень крупный']])}
  <div class="lbl">Цвет интерфейса</div><div class="pals">${PALS.map(([k,n,a,b])=>`<button class="pal${settings.pal===k?' on':''}" data-act="setPal" data-v="${k}"><i style="background:linear-gradient(135deg,${b} 50%,${a} 50%)"></i><span>${n}</span></button>`).join('')}</div>
  <div class="lbl">Тема</div>${seg('setTheme',th,[['','Как в телефоне'],['light','Светлая'],['dark','Тёмная']])}
@@ -1477,6 +1485,9 @@ function act(a,el){
   case 'bf':S.bf=v;S.tree=null;render();break;
   case 'ftree':S.tree=S.tree===v?null:v;renderTree();break;
   case 'selX':selExit();break;
+  case 'syIn':syncLogin();break;
+  case 'syOut':askDlg('Выйти из синхронизации?','Данные останутся на этом устройстве, но перестанут обновляться.',()=>syncLogout(),'Выйти',false);break;
+  case 'syNow':syncNow();break;
   case 'fldAdd':fieldSheet(v);break;
   case 'fldType':S.fldT=v;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));break;
   case 'fldSug':$('#fldN').value=v;S.fldT=el.dataset.t||'text';$('#sheet').querySelectorAll('[data-act=fldType]').forEach(b=>b.classList.toggle('on',b.dataset.v===S.fldT));break;
@@ -1607,9 +1618,9 @@ function applyData(d){if(!d||!Array.isArray(d.nodes))return false;
 function firstRun(){put(nodes,[{id:'f1',parent:null,type:'folder',name:'Работа',open:false,icon:'brief',color:'#9a5b3a'},{id:'f3',parent:null,type:'folder',name:'Личное',open:false,icon:'home',color:'#5d4037'}]);
  put(tasks,[]);put(notes,[]);put(places,[]);S.xl=new Set();S.trash=[]}
 (function load(){let raw='';try{raw=APP?Android.loadData():localStorage.getItem('rt-data')||''}catch(e){}
- let ok=false;try{ok=raw&&applyData(JSON.parse(raw))}catch(e){}if(!ok&&APP)firstRun();applyLook()})();
+ let ok=false;try{ok=raw&&applyData(JSON.parse(raw))}catch(e){}if(!ok&&APP)firstRun();if(!ok&&window.DESKTOP){put(nodes,[]);put(tasks,[]);put(notes,[]);put(places,[]);S.trash=[]}applyLook()})();
 let pTm=0,rTm=0;
-function persistNow(){clearTimeout(pTm);const j=serialize();try{APP?Android.saveData(j):localStorage.setItem('rt-data',j)}catch(e){}}
+function persistNow(){clearTimeout(pTm);const j=serialize();try{APP?Android.saveData(j):localStorage.setItem('rt-data',j)}catch(e){}try{syncSoon()}catch(e){}}
 function persist(){clearTimeout(pTm);pTm=setTimeout(persistNow,350);clearTimeout(rTm);rTm=setTimeout(syncReminders,900)}
 function reminderList(){const now=Date.now(),out=[];
  tasks.forEach(t=>{if(t.done)return;const p=byId(nodes,t.proj),body=p?p.name:'Входящие';
@@ -1774,11 +1785,86 @@ function depSheet(id,q){S.pickFor=id;const t=byId(tasks,id),bad=depClosure(id);b
  $('#sheet').dataset.kind='pick';const qi=$('#depQ');qi.oninput=()=>{const p=qi.selectionStart;depSheet(id,qi.value);const n=$('#depQ');n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}
 document.addEventListener('input',e=>{const el=e.target;if(!el.classList||!el.classList.contains('fldIn'))return;const t=byId(tasks,$('#sheet').dataset.task);if(!t||!t.fields)return;const f=t.fields[+el.dataset.i];if(f){f.v=el.value;persist()}});
 
+/* ===== Синхронизация телефона и компьютера через Supabase ===== */
+const SB_URL='https://ueghprhykovrwspxliuo.supabase.co',SB_KEY='sb_publishable_gQeSCqsFLI4no0kpjNbG1w_K_kdn1G9';
+const SKINDS=['nodes','tasks','notes','places','templates'],SLOCAL=['fs','pal'];
+const SY={sb:null,user:null,st:lsGet('rt-sync',{snap:{},last:0,done:false}),busy:false,again:false,tm:0,state:'off',at:0,err:'',ch:null};
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const canon=v=>v===null||typeof v!=='object'?JSON.stringify(v===undefined?null:v):Array.isArray(v)?'['+v.map(canon).join(',')+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';
+const hsh=s=>{let h=5381,i=s.length;while(i)h=(h*33)^s.charCodeAt(--i);return (h>>>0).toString(36)+'.'+s.length};
+function docMap(d){const m={};SKINDS.forEach(k=>(d[k]||[]).forEach(o=>{if(o&&o.id!=null)m[k+'|'+o.id]=o}));
+ const st={};Object.keys(d.settings||{}).forEach(k=>{if(!SLOCAL.includes(k))st[k]=d.settings[k]});
+ m['meta|settings']=st;m['meta|dict']=d.dict||[];m['meta|labels']=d.labels||[];m['meta|trash']=d.trash||[];return m}
+function syncSave(){lsSet('rt-sync',SY.st)}
+function syncSet(state,err){SY.state=state;SY.err=err||'';if(state==='ok')SY.at=Date.now();const b=document.getElementById('syncBox');if(b&&S.view==='settings')b.outerHTML=syncBoxHtml();const dot=document.getElementById('syncDot');if(dot)dot.className='sdot '+state}
+async function syncPush(){const d=JSON.parse(serialize()),m=docMap(d),snap=SY.st.snap,now=Date.now(),rows=[];
+ for(const k in m){const h=hsh(canon(m[k]));if(snap[k]!==h){const i=k.indexOf('|');rows.push({r:{user_id:SY.user.id,kind:k.slice(0,i),id:k.slice(i+1),data:m[k],upd:now,deleted:false},k,h})}}
+ for(const k in snap)if(!(k in m)){const i=k.indexOf('|');rows.push({r:{user_id:SY.user.id,kind:k.slice(0,i),id:k.slice(i+1),data:null,upd:now,deleted:true},k,h:null})}
+ for(let i=0;i<rows.length;i+=100){const part=rows.slice(i,i+100);const{error}=await SY.sb.from('items').upsert(part.map(x=>x.r),{onConflict:'user_id,kind,id'});if(error)throw error;
+  part.forEach(x=>{if(x.h)snap[x.k]=x.h;else delete snap[x.k]});syncSave()}
+ return rows.length}
+async function syncPull(){const d=JSON.parse(serialize()),snap=SY.st.snap;let from=SY.st.last||0,changed=false;
+ const maps={};SKINDS.forEach(k=>maps[k]=new Map((d[k]||[]).map(o=>[String(o.id),o])));
+ for(;;){const{data,error}=await SY.sb.from('items').select('kind,id,data,upd,deleted').gt('upd',from).order('upd',{ascending:true}).limit(500);if(error)throw error;
+  for(const r of data){const k=r.kind+'|'+r.id;from=Math.max(from,+r.upd);
+   if(r.deleted){if(r.kind!=='meta'&&maps[r.kind]&&maps[r.kind].has(r.id)){maps[r.kind].delete(r.id);changed=true}delete snap[k];continue}
+   const h=hsh(canon(r.data));if(snap[k]===h)continue;snap[k]=h;changed=true;
+   if(r.kind==='meta'){if(r.id==='settings'){const keep={};SLOCAL.forEach(x=>{if(d.settings&&x in d.settings)keep[x]=d.settings[x]});d.settings={...r.data,...keep}}else d[r.id]=r.data}
+   else if(maps[r.kind])maps[r.kind].set(r.id,r.data)}
+  if(data.length<500)break}
+ SY.st.last=from;syncSave();
+ if(changed){SKINDS.forEach(k=>d[k]=[...maps[k].values()]);const sh=$('#sheet').classList.contains('on')?$('#sheet').dataset.task:null;
+  applyData(d);try{__render();persistNow();syncReminders()}catch(e){}if(S.view==='board')try{initBoardV()}catch(e){}
+  if(sh&&$('#sheet').classList.contains('on')&&$('#sheet').dataset.kind==='task'&&!document.activeElement.closest?.('#sheet'))try{byId(tasks,sh)?detail(sh):closeSheetCore()}catch(e){}}
+ return changed}
+async function syncNow(){if(!SY.user||!SY.sb)return;if(SY.busy){SY.again=true;return}SY.busy=true;syncSet('busy');
+ try{if(!SY.st.done){await syncPull();await syncPush();SY.st.done=true;syncSave()}else{await syncPush();await syncPull()}syncSet('ok')}
+ catch(e){syncSet('err',navigator.onLine===false?'Нет интернета — изменения отправятся позже':(e&&e.message)||String(e))}
+ SY.busy=false;if(SY.again){SY.again=false;syncSoon(300)}}
+function syncSoon(ms){if(!SY.user)return;clearTimeout(SY.tm);SY.tm=setTimeout(syncNow,ms??1500)}
+function syncLive(){if(SY.ch){try{SY.sb.removeChannel(SY.ch)}catch(e){}SY.ch=null}if(!SY.user)return;
+ SY.ch=SY.sb.channel('items-'+SY.user.id).on('postgres_changes',{event:'*',schema:'public',table:'items',filter:'user_id=eq.'+SY.user.id},()=>syncSoon(400)).subscribe()}
+async function syncInit(){if(!window.supabase||!window.supabase.createClient){syncSet('off');return}
+ try{SY.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'rt-auth'}});
+  const{data}=await SY.sb.auth.getSession();SY.user=data&&data.session?data.session.user:null;
+  SY.sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:null;if((u&&u.id)!==(SY.user&&SY.user.id)){SY.user=u;syncLive();if(u)syncSoon(100)}});
+  if(SY.user){syncLive();syncSoon(200)}else syncSet('off')}catch(e){syncSet('err',e.message)}}
+async function syncLogin(){const em=$('#syE').value.trim(),pw=$('#syP').value;if(!em||!pw){toast('Введите почту и пароль');return}
+ if(!SY.sb){toast('Модуль синхронизации не загружен');return}syncSet('busy');
+ const{data,error}=await SY.sb.auth.signInWithPassword({email:em,password:pw});
+ if(error){syncSet('err',error.message==='Invalid login credentials'?'Неверная почта или пароль':error.message);return}
+ SY.user=data.user;SY.st={snap:{},last:0,done:false};syncSave();syncLive();toast('Вход выполнен, синхронизирую…');await syncNow();if(SY.state==='ok')toast('Синхронизировано')}
+async function syncLogout(){try{await SY.sb.auth.signOut()}catch(e){}SY.user=null;SY.st={snap:{},last:0,done:false};syncSave();syncLive();syncSet('off');toast('Вы вышли. Данные остались на этом устройстве')}
+function syncBoxHtml(){const t=SY.at?new Date(SY.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
+ if(!window.supabase)return `<div id="syncBox" class="sybox"><div class="hint">Синхронизация недоступна в этой версии страницы.</div></div>`;
+ if(!SY.user)return `<div id="syncBox" class="sybox"><div class="hint" style="margin-top:0">Войдите один раз — задачи, папки, заметки и места будут одинаковыми на телефоне и в Regeona_Monday на компьютере.</div>
+  <input class="f" id="syE" type="email" autocomplete="username" inputmode="email" aria-label="Почта"><input class="f" id="syP" type="password" autocomplete="current-password" aria-label="Пароль" style="margin-top:8px">
+  ${SY.state==='err'?`<div class="dwarn">${esc(SY.err)}</div>`:''}<button class="btn" data-act="syIn" style="margin-top:10px;width:100%">Войти</button></div>`;
+ const lbl={ok:'Синхронизировано'+(t?' в '+t:''),busy:'Синхронизация…',err:'Ошибка: '+esc(SY.err),off:'Подключение…'}[SY.state]||'';
+ return `<div id="syncBox" class="sybox"><div class="syst"><i class="sdot ${SY.state}"></i><div><b>${esc(SY.user.email||'')}</b><small>${lbl}</small></div></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn g" data-act="syOut">Выйти</button><button class="btn" data-act="syNow">Синхронизировать</button></div></div>`}
+window.addEventListener('online',()=>syncSoon(500));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(300)});
+setInterval(()=>{if(SY.user&&!document.hidden)syncSoon(10)},60000);
+/* напоминания на компьютере (Regeona_Monday): программа показывает их уведомлением Windows */
+if(window.DESKTOP){const fired=new Set(lsGet('rt-fired',[]));
+ setInterval(()=>{const now=Date.now();reminderList().forEach(r=>{if(r.k!=='t')return;const key=r.id+'@'+r.at;if(fired.has(key))return;if(r.at<=now+15000&&r.at>now-600000){fired.add(key);lsSet('rt-fired',[...fired].slice(-300));console.log('__RT_NOTIFY__'+JSON.stringify({id:r.id,title:r.title,body:r.body}))}})},15000)}
+/* вызов из Regeona_Monday: задача по зданию в папку «Monday» */
+window.__mondayTask=function(o){o=o||{};let f=nodes.find(n=>n.type==='folder'&&!n.parent&&n.name==='Monday');
+ if(!f){f={id:nid(),parent:null,type:'folder',name:'Monday',open:false,icon:'brief',color:'#e2445c'};nodes.push(f)}
+ let sub=f;if(o.mitham){sub=nodes.find(n=>n.parent===f.id&&n.name===o.mitham);if(!sub){sub={id:nid(),parent:f.id,type:'folder',name:o.mitham,open:false};nodes.push(sub)}}
+ const fl=[];[['Адрес',o.address,'text'],['מתחם',o.mitham,'text'],['ארונית',o.cabinet,'text'],['מזהה',o.bid,'text'],['Город',o.city,'text']].forEach(([n,v,t])=>{if(v!=null&&String(v).trim())fl.push({n,t,v:String(v)})});
+ (o.fields||[]).forEach(x=>{if(x&&x.n)fl.push({n:x.n,t:x.t||'text',v:x.v??''})});
+ const t={id:nid(),title:o.title||o.address||'Задача Monday',proj:sub.id,day:o.day??0,time:o.time||undefined,pri:4,fields:fl,notes:o.notes||''};tasks.push(t);
+ render();persistNow();syncSoon(300);if(S.view!=='tree'){S.tdir=sub.id}detail(t.id);return t.id};
+window.__syncNow=()=>syncSoon(10);
+
 const __render=render;render=function(){__render();persist();selPaint();if(S.view==='places')setTimeout(initPlacesMap,30)};
 document.addEventListener('input',()=>persist(),true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persistNow()});
 window.__flush=()=>persistNow();
-window.__resume=()=>{const n=new Date();n.setHours(0,0,0,0);if(n.getTime()!==today.getTime()){persistNow();location.reload();return}if(S.view==='settings')render();syncReminders()};
+window.__resume=()=>{try{syncSoon(200)}catch(e){}const n=new Date();n.setHours(0,0,0,0);if(n.getTime()!==today.getTime()){persistNow();location.reload();return}if(S.view==='settings')render();syncReminders()};
 window.__openTask=id=>{if(byId(tasks,id)){if(S.view!=='board')go('board');detail(id)}};
 window.__openNode=id=>{const n=byId(nodes,id);if(n)go('folder',id)};
 window.__openQuick=()=>{closeSheetCore();S.qDay=undefined;S.qProj=null;quickAdd()};
@@ -1812,6 +1898,7 @@ function permRows(){if(!APP)return '';let st={};try{st=JSON.parse(Android.permSt
   +`<button class="row" data-act="testNotif"><span class="k">${ic('bell')}</span><span class="v">Проверить уведомление</span><span class="r">${ic('chev')}</span></button>`}
 
 render();
+setTimeout(()=>{try{syncInit()}catch(e){}},400);
 }
 </script>
 </body>
