@@ -754,6 +754,7 @@ html.desk [data-v=board][data-bz]::after{top:50%;transform:translateY(-50%);inse
 .bzt th{color:var(--mut);font-size:.85em}.bzt td small{display:block;color:#e2231a;font-size:.8em}.bzt tr.m td{background:light-dark(#fdecea,#3a1f1f)}.bzt tr{cursor:pointer}
 .btn.xl{background:#1d6f42;color:#fff}#sheet .ft .btn[data-act=bzCopyAll]{flex:0 0 52px}
 #title{text-align:left;unicode-bidi:plaintext}
+#dside .dsrc{outline:2px solid #4fc3f7;outline-offset:-2px;border-radius:8px}
 </style>
 </head>
 <body>
@@ -1398,6 +1399,12 @@ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')kStart(e.
 document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')kMove(e.clientX,e.clientY,e)},true);
 document.addEventListener('pointerup',e=>{if(e.pointerType==='mouse')endK()},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.kc,.kw'))e.preventDefault()},true);
+/* правый клик по папке в боковой панели (компьютер) — меню папки */
+document.addEventListener('contextmenu',e=>{const r=e.target.closest&&e.target.closest('#dside [data-act=dsGo]');if(!r)return;e.preventDefault();e.stopPropagation();
+ const id=r.dataset.v;if(!id||id==='inbox'||!byId(nodes,id))return;document.querySelectorAll('#dside .dsrc').forEach(x=>x.classList.remove('dsrc'));r.classList.add('dsrc');sideMenu(id)},true);
+function sideMenu(id){const n=byId(nodes,id);
+ openSheet('',`<div class="mhd">${nodeIcon(n)}<b dir="auto">${esc(n.name)}</b></div>`+mi('editNode','pen','Переименовать',id)+mi('sideProps','doc','Свойства',id)+mi('nCopyMove','move','Копировать и переместить',id)+mi('nTrash','trash','Удалить (в корзину)',id,' red')+mi('sideMore','dotsv','Ещё…',id));
+ $('#sheet').dataset.kind='menu'}
 function moveGhost(){const d=kdrag;d.g.style.transform=`translate(${d.x-d.ar.left-d.ox}px,${d.y-d.ar.top-d.oy}px) rotate(2deg) scale(.92)`}
 function dropAt(){const el=document.elementFromPoint(kdrag.x,kdrag.y);if(!el)return null;
  const stE=el.closest('.board2 [data-st]');if(stE)return{el:stE,type:'st',k:stE.dataset.st};
@@ -1732,6 +1739,8 @@ function act(a,el){
   case 'stepAdd':stepTypeSheet(v);break;
   case 'stepMake':stepMake(v);break;
   case 'viaAdd':viaSheet(v);break;
+  case 'sideProps':{const id=el.dataset.id||v;S.sel=[{k:'node',id}];propsSheet();break}
+  case 'sideMore':nodeMenu(el.dataset.id||v);break;
   case 'viaK':{const [k,w]=v.split('|');S.via.k=k;S.via.w=w;document.querySelectorAll('#sheet [data-act=viaK]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break}
   case 'viaOp':S.via.op=v;document.querySelectorAll('#sheet [data-act=viaOp]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break;
   case 'viaMake':{const no=$('#viaNo').value.trim(),mt=$('#viaMt').value.trim();if(!no){toast('Введите номер');$('#viaNo').focus();break}
