@@ -753,11 +753,12 @@ html.desk [data-v=board][data-bz]::after{top:50%;transform:translateY(-50%);inse
 .bzt{overflow:auto;margin-top:8px}.bzt table{border-collapse:collapse;width:100%;font-size:calc(13px*var(--z,1))}.bzt th,.bzt td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;vertical-align:top}
 .bzt th{color:var(--mut);font-size:.85em}.bzt td small{display:block;color:#e2231a;font-size:.8em}.bzt tr.m td{background:light-dark(#fdecea,#3a1f1f)}.bzt tr{cursor:pointer}
 .btn.xl{background:#1d6f42;color:#fff}#sheet .ft .btn[data-act=bzCopyAll]{flex:0 0 52px}
+#title{text-align:left;unicode-bidi:plaintext}
 </style>
 </head>
 <body>
 <div class="app" id="app">
-  <header><button class="ib" id="back" hidden aria-label="Назад"><svg class="i"><use href="#i-back"/></svg></button><i class="hsp"></i><i class="hbr"></i><span id="ticon" hidden></span><h1 id="title">Сегодня</h1><button class="ib" id="edit" hidden aria-label="Переименовать"><svg class="i"><use href="#i-pen"/></svg></button><button class="ib" id="sortb" hidden aria-label="Сортировка A–Z">AZ</button><button class="ib" id="gear" aria-label="Настройки"><svg class="i"><use href="#i-gear"/></svg></button><button class="ib" id="srch" aria-label="Поиск"><svg class="i"><use href="#i-search"/></svg></button></header>
+  <header><button class="ib" id="back" hidden aria-label="Назад"><svg class="i"><use href="#i-back"/></svg></button><i class="hsp"></i><i class="hbr"></i><span id="ticon" hidden></span><h1 id="title" dir="auto">Сегодня</h1><button class="ib" id="edit" hidden aria-label="Переименовать"><svg class="i"><use href="#i-pen"/></svg></button><button class="ib" id="sortb" hidden aria-label="Сортировка A–Z">AZ</button><button class="ib" id="gear" aria-label="Настройки"><svg class="i"><use href="#i-gear"/></svg></button><button class="ib" id="srch" aria-label="Поиск"><svg class="i"><use href="#i-search"/></svg></button></header>
   <div class="sub" id="subt"></div>
   <main id="main"></main>
   <button class="fab" id="fab" aria-label="Новая задача"><svg class="i"><use href="#i-plus"/></svg></button>
@@ -1730,6 +1731,11 @@ function act(a,el){
   case 'procMenu':nodeMenu(S.procId);break;
   case 'stepAdd':stepTypeSheet(v);break;
   case 'stepMake':stepMake(v);break;
+  case 'viaAdd':viaSheet(v);break;
+  case 'viaK':{const [k,w]=v.split('|');S.via.k=k;S.via.w=w;document.querySelectorAll('#sheet [data-act=viaK]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break}
+  case 'viaOp':S.via.op=v;document.querySelectorAll('#sheet [data-act=viaOp]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break;
+  case 'viaMake':{const no=$('#viaNo').value.trim(),mt=$('#viaMt').value.trim();if(!no){toast('Введите номер');$('#viaNo').focus();break}
+   const r=viaInsert(S.viaE,S.via.k,S.via.w,S.via.op,no,mt);if(!r)break;render();detail(r.e2.id);toast('Добавлено на трассу: '+S.via.w+' '+no);break}
 
   case 'bzList':bzSheet();break;
   case 'bzPrint':bzPrintSheet(v);break;
@@ -1901,7 +1907,7 @@ function opHtml(t){const miss=bzNeed(t);
  <div class="lbl">Номер заказа Bezeq</div><input class="f opIn bzqIn${miss?' miss':''}" data-k="bzq" dir="ltr" autocomplete="off" value="${esc(t.bzq||'')}"><div class="dwarn bzw"${miss?'':' hidden'}>⚠ Есть номер Bezeq, но нет номера заказа — приложение будет напоминать, пока не заполните.</div>`}
 const bzMissing=()=>tasks.filter(bzNeed);
 const fvOf=(t,re)=>String(((t.fields||[]).find(f=>re.test(f.n))||{}).v||'').trim();
-function bzRows(list){return list.filter(t=>bzOf(t)).map(t=>{const P=t.proj&&byId(nodes,t.proj);return{t,type:t.step?stepOf(t).n.split(' / ')[0]:'',title:t.title,bz:bzOf(t),hot:hotOf(t),addr:[fvOf(t,/Адрес/),fvOf(t,/Город/)].filter(Boolean).join(', '),mt:fvOf(t,/מתחם/),bzq:bzqOf(t),proc:P?P.name:''}})
+function bzRows(list){return list.filter(t=>bzOf(t)).map(t=>{const P=t.proj&&byId(nodes,t.proj);return{t,type:t.step?stepOf(t).n.split(' / ')[0]:'',title:t.title,bz:bzOf(t),hot:hotOf(t),addr:[fvOf(t,/Адрес/),fvOf(t,/Город/)].filter(Boolean).join(', '),mt:fvOf(t,/מתחם/),bzq:bzqOf(t),proc:P?noIso(P.name):''}})
  .sort((a,b)=>a.proc.localeCompare(b.proc,'he')||a.type.localeCompare(b.type,'he')||a.bz.localeCompare(b.bz,'he',{numeric:true}))}
 function bzPrintHtml(rows,title){const d=new Date(),dt=dmy(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),miss=rows.filter(r=>!r.bzq).length;
  const tr=rows.map((r,i)=>`<tr${r.bzq?'':' class="m"'}><td>${i+1}</td><td>${esc(r.type)}</td><td><b>${esc(r.bz)}</b></td><td>${esc(r.addr)}</td><td>${esc(r.mt)}</td><td>${r.bzq?esc(r.bzq):'<b>חסר</b>'}</td><td>${esc(r.proc)}</td></tr>`).join('');
@@ -1970,6 +1976,24 @@ function bzExcel(){const P=S.bzP&&byId(nodes,S.bzP),rows=bzRows(P?procSteps(P.id
 function bzPdf(){const P=S.bzP&&byId(nodes,S.bzP),html=bzPrintHtml(bzRows(P?procSteps(P.id):tasks),S.bzTitle||'תשתית בזק'),name='תשתית בזק '+safeName(P?P.name:'כל התהליכים')+' '+fileStamp()+'.pdf';
  if(window.DESKTOP){console.log('__RT_PDF__'+JSON.stringify({name,html}));return}
  printDoc(html,name.replace(/\.pdf$/,''))}
+
+/* ===== Колодцы / столбы на трассе кабеля ===== */
+function viaHtml(e){const a=byId(tasks,prevOf(e)[0]),b=tasks.find(x=>prevOf(x).includes(e.id));
+ return `<div class="lbl">Трасса кабеля</div><div class="hint" dir="auto">${a?'<bdi>'+esc(a.title)+'</bdi>':'?'} → ${b?'<bdi>'+esc(b.title)+'</bdi>':'?'}</div>
+ <button class="row addf" data-act="viaAdd" data-v="${esc(e.id)}"><span class="k">${ic('plus')}</span><span class="v">Колодец / столб на трассе<small class="sm">גוב, שוחה או עמוד Bezeq / HOT между ними</small></span></button>`}
+function viaSheet(eid){S.via=S.via||{k:'manhole',w:'גוב',op:'bz'};S.viaE=eid;const V=S.via;
+ openSheet('Точка на трассе',`<div class="lbl" style="margin-top:0">Что</div><div class="seg">${[['manhole','גוב'],['manhole','שוחה'],['pole','עמוד']].map(([k,w])=>`<button class="${V.w===w?'on':''}" data-act="viaK" data-v="${k}|${w}">${w}</button>`).join('')}</div>
+ <div class="lbl">Чья инфраструктура</div><div class="seg"><button class="${V.op==='bz'?'on':''}" data-act="viaOp" data-v="bz">Bezeq</button><button class="${V.op==='hot'?'on':''}" data-act="viaOp" data-v="hot">HOT</button><button class="${V.op===''?'on':''}" data-act="viaOp" data-v="">Другое</button></div>
+ <div class="lbl">Номер</div><input class="f" id="viaNo" dir="ltr" autocomplete="off">
+ <div class="lbl">מתחם (необязательно)</div><input class="f" id="viaMt" dir="ltr" autocomplete="off">
+ <div class="hint">Точка встанет на линию кабеля: кабель разделится на два участка, у каждого своя отметка выполнения.</div>`,
+ `<button class="btn g" data-act="close">Отмена</button><button class="btn" data-act="viaMake">Добавить</button>`);$('#sheet').dataset.kind='via';setTimeout(()=>{const i=$('#viaNo');i&&i.focus()},200)}
+function viaInsert(eid,k,word,op,no,mt){const e=byId(tasks,eid);if(!e)return null;const b=tasks.find(x=>prevOf(x).includes(e.id));
+ const m=stepNew(e.proj,{k,id:no,mt},ltrIso((word+' '+no).trim()));if(mt){let f=m.fields.find(x=>/מתחם/.test(x.n));if(f)f.v=mt}
+ if(op==='bz')m.bzNo=no;else if(op==='hot')m.hotNo=no;
+ const e2=JSON.parse(JSON.stringify(e));e2.id=nid();e2.prev=[m.id];e2.done=false;delete e2.bzNo;delete e2.hotNo;delete e2.bzq;delete e2.tags;
+ const setF=(x,n,v)=>{const f=(x.fields||[]).find(z=>z.n===n);if(f)f.v=v};setF(e2,'Откуда',m.title);setF(e,'Куда',m.title);
+ tasks.push(e2);m.prev=[e.id];if(b)b.prev=prevOf(b).map(x=>x===e.id?e2.id:x);return{m,e2}}
 function reminderList(){const now=Date.now(),out=[];
  tasks.forEach(t=>{if(t.done)return;const p=byId(nodes,t.proj),body=p?p.name:'Входящие';
   if(t.time&&t.day!=null){const [h,m]=t.time.split(':').map(Number),d=dOf(t.day);d.setHours(h,m,0,0);const at=d.getTime()-(t.before??settings.remindBefore)*60000;
@@ -2125,7 +2149,7 @@ const blockers=t=>(t&&t.deps||[]).map(i=>byId(tasks,i)).filter(d=>d&&!d.done);
 const dependents=t=>tasks.filter(z=>(z.deps||[]).includes(t.id));
 function depClosure(id){const out=new Set(),st=[id];while(st.length){const c=st.pop();tasks.forEach(z=>{if((z.deps||[]).includes(c)&&!out.has(z.id)){out.add(z.id);st.push(z.id)}})}return out}
 function blockMsg(t){const b=blockers(t);askDlg('Нельзя выполнить «'+t.title+'»','Сначала нужно выполнить: '+b.map(x=>'«'+x.title+'»').join(', ')+'.',()=>{detail(b[0].id)},'Открыть «'+(b[0].title.length>22?b[0].title.slice(0,20)+'…':b[0].title)+'»',false)}
-function depsHtml(t){const pP=t.proj&&byId(nodes,t.proj),pLink=(t.step==='cabinet'?`<div class="lbl">Шкаф — работа</div><div class="seg"><button class="${t.launchOnly?'':'on'}" data-act="cabMode" data-v="">Установка и запуск</button><button class="${t.launchOnly?'on':''}" data-act="cabMode" data-v="1">Только запуск</button></div><div class="pfin big">${t.launchOnly?'':`<button class="${t.inst?'on':''}" data-act="stInst" data-id="${esc(t.id)}">${t.inst?ic('check'):'<i></i>'}Установка</button>`}<button class="${t.done?'on':''}" data-act="toggle" data-id="${esc(t.id)}">${t.done?ic('check'):'<i></i>'}Запуск</button></div><div class="hint">Процесс считается завершённым, только когда конечный шкаф запущен.</div>`:'')+(pP&&pP.proc?`<button class="row addf" data-act="procOpen" data-v="${esc(pP.id)}"><span class="k">${ic('flow')}</span><span class="v">Открыть схему «${esc(pP.name)}»${prevOf(t).length?' · после: '+prevOf(t).map(i=>byId(tasks,i)).filter(Boolean).map(x=>esc(x.title)).join(', '):''}</span></button>`:'');const d=(t.deps||[]).map(i=>byId(tasks,i)).filter(Boolean),r=dependents(t),bl=blockers(t);
+function depsHtml(t){const pP=t.proj&&byId(nodes,t.proj),pLink=(t.edge?viaHtml(t):'')+(t.step==='cabinet'?`<div class="lbl">Шкаф — работа</div><div class="seg"><button class="${t.launchOnly?'':'on'}" data-act="cabMode" data-v="">Установка и запуск</button><button class="${t.launchOnly?'on':''}" data-act="cabMode" data-v="1">Только запуск</button></div><div class="pfin big">${t.launchOnly?'':`<button class="${t.inst?'on':''}" data-act="stInst" data-id="${esc(t.id)}">${t.inst?ic('check'):'<i></i>'}Установка</button>`}<button class="${t.done?'on':''}" data-act="toggle" data-id="${esc(t.id)}">${t.done?ic('check'):'<i></i>'}Запуск</button></div><div class="hint">Процесс считается завершённым, только когда конечный шкаф запущен.</div>`:'')+(pP&&pP.proc?`<button class="row addf" data-act="procOpen" data-v="${esc(pP.id)}"><span class="k">${ic('flow')}</span><span class="v">Открыть схему «<bdi>${esc(pP.name)}</bdi>»${prevOf(t).length?' · после: '+prevOf(t).map(i=>byId(tasks,i)).filter(Boolean).map(x=>'<bdi>'+esc(x.title)+'</bdi>').join(', '):''}</span></button>`:'');const d=(t.deps||[]).map(i=>byId(tasks,i)).filter(Boolean),r=dependents(t),bl=blockers(t);
  const row=(x,rm)=>{const pf=x.proj&&byId(nodes,x.proj);return `<div class="dep${x.done?' ok':''}"><button class="dst" data-act="open" data-id="${esc(x.id)}">${ic(x.done?'check':'lock')}</button><button class="dnm" data-act="open" data-id="${esc(x.id)}"><b dir="auto">${esc(x.title)}</b><small dir="auto">${x.done?'Выполнено':'Не выполнено'}${pf?' · '+esc(pf.name):''}</small></button>${rm?`<button class="fdel" data-act="depDel" data-v="${esc(x.id)}" aria-label="Убрать">${ic('x')}</button>`:''}</div>`};
  return pLink+`<div class="lbl">Зависит от ${d.length?d.filter(x=>x.done).length+'/'+d.length:''}</div>${bl.length?`<div class="dwarn">${ic('lock')}Нельзя выполнить, пока не выполнено: ${bl.map(x=>'«'+esc(x.title)+'»').join(', ')}</div>`:''}${d.map(x=>row(x,1)).join('')}
  <button class="row addf" data-act="depAdd" data-v="${esc(t.id)}"><span class="k">${ic('plus')}</span><span class="v">Добавить зависимость</span></button>
@@ -2320,6 +2344,7 @@ const STEPS=[
  {k:'manhole',n:'גוב / שוחה',ru:'Колодец',c:'#6d6d6d',ic:'pinp',f:['Номер','Адрес','מתחם']},
  {k:'pillar',n:'פילר',ru:'Пиллар',c:'#7a5c3e',ic:'build',f:['Номер פילר','Адрес','מתחם']},
  {k:'bell',n:'פעמון',ru:'Пэамон',c:'#a0522d',ic:'bell',f:['Номер','Адрес','מתחם']},
+ {k:'pole',n:'עמוד',ru:'Столб',c:'#8d6e63',ic:'flag',f:['Номер','Адрес','מתחם']},
  {k:'riser',n:'רייזר',ru:'Райзер',c:'#16808a',ic:'list',f:['Номер','Адрес','Этажи','מתחם']},
  {k:'building',n:'בניין',ru:'Здание',c:'#455a64',ic:'build',f:['Адрес','Тип (PPC/LSB)','Этажи','Номер','מתחם']},
  {k:'house',n:'בית / וילה',ru:'Дом / вилла',c:'#607d8b',ic:'home',f:['Адрес','Номер','מתחם']},
@@ -2351,18 +2376,20 @@ const W_NODES=[
  ['pillar','פילר|פילרים','пиллар|pillar'],
  ['bell','פעמון|פעמונים','пaмон|пеамон'],
  ['riser','רייזר|ריזר|רייזרים','райзер|riser'],
+ ['pole','עמוד|עמודים','столб|опор'],
  ['hub','מוקד חיבורים|מוקד','узел подключ'],
  ['building','בניין|בנין|בניינים','здани'],
  ['house','וילה|וילות|בית|בתים','вилл|частн\\p{L}* дом'],
  ['customer','לקוחות|לקוח','клиент']];
+const ltrIso=s=>String(s||'').replace(/[\u2066\u2069]/g,'').replace(/([A-Za-z0-9][\w\-\/.]*\d[\w\-\/.]*|\d[\w\-\/.]*[A-Za-z][\w\-\/.]*)/g,'\u2066$1\u2069'),noIso=s=>String(s||'').replace(/[\u2066\u2069]/g,'');
 const W_ADDR=new Set(['building','house','customer']);
 const W_TAGS=[['פתיחת בורות',/פתיחת\s*בורות|рыть|ямы/iu],['תקיע',/תקיע|застр|забит|засор/iu],['התנגדות לקוחות',/התנגדות\s*(?:ה?לקוחות|לקוח)?|сопротивл|возраж/iu],['סירוב',/סירוב(?:\s*ה?לקוח(?:ות)?)?|סרב|отказ/iu]];
 const W_CBLW=/(השחל|פריס|העבר|משיכ|משך|סיב|כבל|протяж|протян|прокладк|кабел|волок|cable|fiber)/iu;
-const W_CBLF=/(?:^|[^\p{L}\d])([FФ]\s?-?\d{1,3})(?!\d)/iu;
+const W_CBLF=/(?<![A-Za-z\d])([FФ]\s?-?\d{1,3})(?!\d)/iu;
 const W_LAU=/(הפעל|להפעיל|запуск|запуст|launch)/iu,W_INS=/(התקנ|להתקין|установ|install)/iu;
 const W_HOT=/(?:^|[^\p{L}])(?:[ול]?הוט|hot|хот)(?![\p{L}])/iu,W_BZ=/(?:^|[^\p{L}])(?:[ול]?בזק|bezeq|безек|бэзек)(?![\p{L}])/iu;
 const W_PRE='(?<![\\p{L}])([ומשהכלב]{0,3})';
-function workParse(txt){txt=String(txt||'');let t2=txt;const tags=[];
+function workParse(txt){txt=String(txt||'').normalize('NFKC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'');let t2=txt;const tags=[];
  W_TAGS.forEach(([n,re])=>{const m=t2.match(re);if(m){tags.push(n);t2=t2.replace(m[0],' '.repeat(m[0].length))}});
  const hits=[];
  W_NODES.forEach(([k,he,ru])=>{const re=new RegExp(W_PRE+'('+he+')(?![\\p{L}])|(?<![\\p{L}])('+ru+')\\p{L}*','giu');let m;
@@ -2374,8 +2401,12 @@ function workParse(txt){txt=String(txt||'');let t2=txt;const tags=[];
   const bn=sl.match(/(?:בזק|bezeq|безек)\s*(?:מס['׳"״]?|№|#)?\s*[:\-]?\s*([\w\-\/]*\d[\w\-\/]*)/iu);if(bn)h.bzNo=bn[1];
   const hn=sl.match(/(?:הוט|hot|хот)\s*(?:מס['׳"״]?|№|#)?\s*[:\-]?\s*([\w\-\/]*\d[\w\-\/]*)/iu);if(hn)h.hotNo=hn[1];
   const mt=sl.match(/מתחם\s*(?:מס['׳"״]?|№|#)?\s*[:\-]?\s*([\w\-\/]*\d[\w\-\/]*)/u);if(mt)h.mt=mt[1];
+  if(id&&!W_ADDR.has(h.k)){const mh=id.match(/^(?:HOT|הוט)[-_]?(.+)$|^(.+?)[-_]?(?:HOT|הוט)$/i),mb=id.match(/^(?:BEZEQ|בזק)[-_]?(.+)$|^(.+?)[-_]?(?:BEZEQ|בזק)$/i);
+   if(mh){if(!h.hotNo)h.hotNo=id}else if(mb){if(!h.bzNo)h.bzNo=id}}
   if(!id&&(h.bzNo||h.hotNo)&&!W_ADDR.has(h.k))id=h.bzNo||h.hotNo;
   h.id=id;const fl=sl.match(/(?:קומה|קומות|этаж\p{L}*)\s*(\d+(?:\s*-\s*\d+)?)/iu);if(fl)h.floor=fl[1]});
+ const vi=t2.search(/(?<![\p{L}])(?:דרך|через|via)(?![\p{L}])/iu);
+ if(vi>=0){const pre=hits.filter(h=>h.st<vi),via=hits.filter(h=>h.st>vi);if(pre.length>=2&&via.length){hits.length=0;hits.push(pre[0],...via,...pre.slice(1))}}
  const cw=W_CBLW.test(t2),f=t2.match(W_CBLF);
  let spec=f?f[1].replace(/\s|-/g,'').toUpperCase().replace('Ф','F'):'';const kind=/עילי|возд/iu.test(t2)?'עילי':/תת["״']?ק|תתק|подзем/iu.test(t2)?'תת"ק':'';
  if(!spec&&/סיב|волок|fiber/iu.test(t2)&&!/כבל|кабел/iu.test(t2))spec='סיב';
@@ -2394,9 +2425,9 @@ function stepFind(pid,k,id){if(!id)return null;return procSteps(pid).find(t=>t.s
 function stepNew(pid,n,title){const s=STEPS.find(x=>x.k===n.k)||STEPS[STEPS.length-1];const ad=W_ADDR.has(n.k);
  const t={id:nid(),title,step:s.k,proj:pid,day:null,pri:4,fields:s.f.map(f=>({n:f,t:/Длина|Затухание|Волокна|Кол-во/.test(f)?'num':'text',v:(ad?/Адрес|Имя/.test(f)&&!/Имя/.test(f):/Номер/.test(f))?n.id:/PPC/.test(f)?(n.sub||''):/Этаж/.test(f)?(n.floor||''):''})),deps:[],prev:[]};tasks.push(t);return t}
 function workProc(w){for(const n of w.nodes){if(!n.id)continue;const p=procs().find(P=>stepFind(P.id,n.k,n.id));if(p)return p}
- const last=w.nodes[w.nodes.length-1];const f={id:nid(),parent:null,type:'folder',name:(wNodeName(last)+' '+last.id).trim(),open:false,proc:true,icon:'flow',color:'#6c4cb0'};nodes.push(f);return f}
+ const last=w.nodes[w.nodes.length-1];const f={id:nid(),parent:null,type:'folder',name:ltrIso((wNodeName(last)+' '+last.id).trim()),open:false,proc:true,icon:'flow',color:'#6c4cb0'};nodes.push(f);return f}
 function workApply(w,txt,pid,after){WORK_L=()=>w.launch;const P=pid?byId(nodes,pid):workProc(w);const made=[],cards=[];
- w.nodes.forEach(n=>{let t=stepFind(P.id,n.k,n.id);if(!t){t=stepNew(P.id,n,(wNodeName(n)+' '+(n.sub?n.sub+' ':'')+n.id).trim());if((n.k==='cabinet'||n.k==='arunit')&&w.launch){t.launchOnly=true}made.push(t)}
+ w.nodes.forEach(n=>{let t=stepFind(P.id,n.k,n.id);if(!t){t=stepNew(P.id,n,ltrIso((wNodeName(n)+' '+(n.sub?n.sub+' ':'')+n.id).trim()));if((n.k==='cabinet'||n.k==='arunit')&&w.launch){t.launchOnly=true}made.push(t)}
   else if((n.k==='cabinet'||n.k==='arunit')&&w.launch&&!t.inst&&!t.done)t.launchOnly=true;
   if(n.floor){const fl=(t.fields||[]).find(x=>/Этаж/.test(x.n));if(fl&&!fl.v)fl.v=n.floor}
   if(n.mt){t.fields=t.fields||[];let f=t.fields.find(x=>/מתחם/.test(x.n));if(!f){f={n:'מתחם',t:'text',v:''};t.fields.push(f)}if(!f.v)f.v=n.mt}
@@ -2422,7 +2453,7 @@ function stepInfo(t){const F=(t.fields||[]).filter(f=>f.v!==''&&f.v!=null),g=re=
  else if((t.fields||[]).some(f=>/Адрес/.test(f.n)))L.push(`<div class="pki pad padd2">${ic('plus')}<span>адрес</span></div>`);
  if(L.length)L.splice(0,L.length,`<div class="pkr">${L.join('')}</div>`);
  const mt=g(/מתחם/);if(mt){used.add(mt);L.push(`<div class="pki"><span class="pkl">מתחם</span><span dir="auto">${esc(String(mt.v))}</span></div>`)}
- const op=[hotOf(t)?`<span class="opb hot">HOT ${esc(hotOf(t))}</span>`:'',bzOf(t)?`<span class="opb bz">Bezeq ${esc(bzOf(t))}</span>${bzqOf(t)?`<span dir="ltr" class="mutx">заказ ${esc(bzqOf(t))}</span>`:'<span class="bzno">⚠ нет № заказа</span>'}`:''].join('');if(op)L.push(`<div class="pki">${op}</div>`);
+ const op=[hotOf(t)?`<span class="opb hot" dir="ltr">HOT ${esc(hotOf(t))}</span>`:'',bzOf(t)?`<span class="opb bz" dir="ltr">Bezeq ${esc(bzOf(t))}</span>${bzqOf(t)?`<span dir="ltr" class="mutx">заказ ${esc(bzqOf(t))}</span>`:'<span class="bzno">⚠ нет № заказа</span>'}`:''].join('');if(op)L.push(`<div class="pki">${op}</div>`);
  if((t.tags||[]).length)L.push(`<div class="pki">${t.tags.map(x=>`<span class="ptag" dir="rtl">⚠ ${esc(x)}</span>`).join('')}</div>`);
  const rest=F.filter(f=>!used.has(f)).slice(0,2);if(rest.length)L.push(`<div class="pki mut">${rest.map(f=>`${esc(f.n)}: <span dir="auto">${esc(String(f.v))}</span>`).join(' · ')}</div>`);
  return L.join('')}
