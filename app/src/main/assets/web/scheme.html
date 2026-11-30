@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regeona Tasks — схема</title>
+<style>
+:root{--ink:#16202c;--mut:#6b7686;--line:#e4e9f0;--acc:#1f6fd1;--acc2:#e8f1fd;--red:#e2231a;--blue:#0057b8;--own:#37474f;--grn:#2e9d4f;--grnbg:#e6f4ea;--redbg:#fdecea}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Roboto,Arial,"Noto Sans Hebrew",sans-serif;background:#e9edf2;color:var(--ink);font-size:14px;overflow:hidden}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}input,select{font:inherit;color:inherit}
+.he{direction:rtl;unicode-bidi:plaintext;text-align:start}
+.card{position:absolute;inset:14px;background:#f6f8fb;border-radius:18px;box-shadow:0 6px 24px #0000001f;display:flex;flex-direction:column;overflow:hidden}
+.hd{background:#fff;padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.hd .top{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12.5px}
+.path b{background:var(--acc2);color:#174f97;border-radius:6px;padding:2px 8px;font-weight:700}
+.x{margin-inline-start:auto;width:30px;height:30px;border-radius:8px;background:#eef2f7}
+.row{display:flex;gap:8px}
+.city{flex:0 0 120px;min-width:0;background:#f3f5f8;border:1.5px solid var(--line);border-radius:10px;height:40px;padding:0 10px;font-size:15px;font-weight:700;outline:none;direction:rtl;unicode-bidi:plaintext;text-align:start}.city:focus{border-color:var(--acc);background:#fff}
+.name{flex:0 0 28%;background:#f3f5f8;border:1.5px solid var(--line);border-radius:10px;height:40px;padding:0 12px;font-size:16px;font-weight:700;outline:none;direction:rtl;unicode-bidi:plaintext;text-align:start}
+.desc{flex:1;background:#f3f5f8;border:1.5px solid var(--line);border-radius:10px;height:40px;padding:0 12px;outline:none;direction:rtl;unicode-bidi:plaintext;text-align:start}
+.name:focus,.desc:focus{border-color:var(--acc);background:#fff}.desc::placeholder{color:#a0aab8}
+.bt{height:40px;padding:0 14px;border-radius:10px;font-weight:700;background:var(--acc2);color:#174f97;white-space:nowrap}
+.body{flex:1;display:flex;min-height:0}
+/* холст */
+.cvw{flex:1;position:relative;min-width:0;background:#fff;margin:10px 0 10px 10px;border-radius:14px;box-shadow:0 1px 3px #0000001a;overflow:hidden}
+svg#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+svg#cv.pan{cursor:grabbing}
+.pal{position:absolute;top:10px;left:10px;bottom:10px;background:#fff;border-radius:12px;box-shadow:0 2px 10px #0002;padding:6px;display:flex;flex-direction:column;gap:2px;z-index:3;width:86px;overflow-y:auto}
+.pal .ph{font-size:10.5px;color:var(--mut);text-align:center;padding:2px 0 4px}
+.pi{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:8px;cursor:grab;font-size:11.5px;font-weight:600;touch-action:none}
+.pi:hover{background:#f1f4f8}.pi svg{width:40px;height:26px;pointer-events:none}
+.own{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.own button{height:24px;border-radius:7px;font-size:11px;font-weight:700;background:#f1f4f8}
+.own button.on[data-o=hot]{background:var(--red);color:#fff}.own button.on[data-o=bz]{background:var(--blue);color:#fff}.own button.on[data-o=""]{background:var(--own);color:#fff}
+.zoom{position:absolute;top:10px;right:10px;display:flex;gap:4px;z-index:3}
+.zoom button{width:32px;height:32px;border-radius:9px;background:#fff;box-shadow:0 1px 4px #0002;font-weight:800;font-size:16px}
+.leg{position:absolute;bottom:10px;right:10px;background:#ffffffe6;border-radius:10px;padding:6px 10px;font-size:11.5px;color:var(--mut);display:flex;gap:12px;align-items:center;z-index:3;flex-wrap:wrap;max-width:70%}
+.leg i{display:inline-block;width:26px;height:0;border-top:3px solid var(--own);vertical-align:middle;margin-inline-end:4px}.leg i.d{border-top-style:dashed}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:middle;margin-inline-end:4px}
+.hintc{position:absolute;top:10px;left:106px;right:130px;font-size:12px;color:var(--mut);pointer-events:none;z-index:2}
+.ghost{position:fixed;pointer-events:none;z-index:50;opacity:.8}
+/* правая панель */
+.side{width:310px;flex:none;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.sh{font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;padding:2px 2px 0}
+.sh small{color:var(--mut);font-weight:500;font-size:12px}
+.sh .del{margin-inline-start:auto;color:#c62828;font-size:12.5px;font-weight:700}
+.tile{background:#fff;border-radius:12px;padding:8px 11px;box-shadow:0 1px 2px #0000000f;display:flex;flex-direction:column;gap:3px}
+.tile>span{color:var(--mut);font-size:12px}.tile.red{background:var(--redbg)}.tile.red>span{color:#c62828}
+.tile input{border:0;outline:none;font-weight:700;font-size:15px;padding:1px 0;background:transparent;width:100%}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{flex:1;padding:5px 6px;border-radius:8px;background:#f1f4f8;font-size:12.5px;font-weight:700;min-width:40px}
+.seg button.on{background:var(--ink);color:#fff}.seg button.on.hot{background:var(--red)}.seg button.on.bz{background:var(--blue)}.seg button.on.ok{background:var(--grn)}
+.empty{color:var(--mut);font-size:13px;line-height:1.5;background:#fff;border-radius:12px;padding:12px}
+.empty b{color:var(--ink)}
+.sum{background:#fff;border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--mut);display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.sum b{color:var(--ink)}
+.ft{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;padding:0 10px 10px}
+.ft button{height:42px;border-radius:12px;font-weight:700}.ft .p{background:var(--grn);color:#fff}.ft .s{background:#fff}.ft .sv{background:var(--acc2);color:#174f97}
+.menu{position:fixed;background:#fff;border-radius:12px;box-shadow:0 10px 30px #0000002e;padding:6px;display:none;z-index:60;min-width:190px}
+.menu.on{display:block}.menu .mh{font-size:12px;color:var(--mut);padding:4px 8px}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:8px;text-align:start;font-weight:600}.menu button:hover{background:#f1f4f8}.menu svg{width:34px;height:22px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#16202c;color:#fff;padding:9px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:70}.toast.on{opacity:1}
+/* svg */
+.nck{cursor:pointer}.nck:hover circle{stroke:#2e9d4f}
+.nlab{font-size:12px;font-weight:700;fill:#16202c;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.nsub{font-size:10px;fill:#6b7686;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.node{cursor:move}.node .hit{fill:transparent}
+.node.sel .sym{filter:url(#glow)}.selr{display:none}
+.hdl{cursor:crosshair;opacity:0}.hdl circle{fill:#fff;stroke:#1f6fd1;stroke-width:2}.node:hover .hdl,.node.sel .hdl{opacity:1}
+.edge{cursor:pointer}.edge .eh{stroke:transparent;stroke-width:16;fill:none}
+.edge.sel .ev{filter:url(#glow)}
+.elab rect{fill:#fff;stroke-width:2}.elab text{font-size:11.5px;font-weight:800}
+@media (max-width:900px){.body{flex-direction:column}.side{width:auto;max-height:42%}.cvw{margin:10px}.name{flex-basis:40%}}
+.logt{gap:6px}.log{margin:0;padding:0 18px 0 0;display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#16202c}
+.log li small{display:block;color:#8a94a3;font-weight:400;font-size:11px}
+.cp{margin-inline-start:auto;font-size:12px;font-weight:700;color:#1f6fd1;background:#e8f1fd;border-radius:7px;padding:2px 8px}
+</style></head><body>
+<div class="card">
+ <div class="hd">
+  <div class="top"><span id="hdKind">Новая схема</span> <span class="path" id="hdPath"></span><button class="x" id="xbtn" title="Закрыть без сохранения">✕</button></div>
+  <div class="row"><input class="name" id="name" value="" placeholder="Название схемы"><input class="city" id="city" list="cityL" value="" placeholder="Город" title="Город"><datalist id="cityL"></datalist><input class="desc" id="desc" value="" placeholder="Опишите участок на иврите — схема нарисуется сама"><button class="bt" id="build" title="Нарисовать схему по тексту слева">✎ Нарисовать по тексту</button></div>
+ </div>
+ <div class="body">
+  <div class="cvw" id="cvw">
+   <div class="pal" id="pal"><div class="ph">перетащите</div></div>
+   <div class="hintc" id="hintc"></div>
+   <svg id="cv"><defs><filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="d"/><feGaussianBlur in="d" stdDeviation="4" result="b"/><feFlood flood-color="#1f6fd1" flood-opacity=".75"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d9e0e8"/></pattern></defs><rect id="bg" x="-5000" y="-5000" width="10000" height="10000" fill="url(#dots)"/><g id="world"><g id="gE"></g><g id="gT"></g><g id="gN"></g></g></svg>
+   <div class="zoom"><button id="zin">+</button><button id="zout">−</button><button id="zfit" title="Показать всё" style="font-size:12px">⤢</button></div>
+   <div class="leg"><span><i></i>подземный</span><span><i class="d"></i>воздушный</span><span><b style="background:var(--red)"></b>HOT</span><span><b style="background:var(--blue)"></b>Bezeq</span><span><b style="background:var(--grn)"></b>выполнено</span></div>
+  </div>
+  <div class="side" id="side"></div>
+ </div>
+ <div class="ft"><button class="s" id="cancel">Отмена</button><button class="p" id="create">Создать</button><button class="sv" id="save">Сохранить</button></div>
+</div>
+<div class="menu" id="menu"></div><div class="toast" id="toast"></div>
+<script>
+{
+const STEPS=[
+ {k:'hub',n:'מוקד חיבורים',ru:'Узел подключения',c:'#6c4cb0',ic:'plug',f:['Город','Адрес','Номер מוקד','מתחם']},
+ {k:'cable',n:'כבל / תשתית',ru:'Прокладка кабеля',c:'#c77700',ic:'nav',f:['Откуда','Куда','Тип кабеля','Длина, м']},
+ {k:'closure',n:'קלוזר',ru:'Клоузер',c:'#1f7a6f',ic:'layers',f:['Номер קלוזר','Адрес','Тип','Волокна','מתחם']},
+ {k:'cabinet',n:'ארון',ru:'Шкаф',c:'#2a6db2',ic:'brief',f:['Город','Адрес','Номер ארון','מתחם']},
+ {k:'splice',n:'ריתוך',ru:'Сварка',c:'#b23a48',ic:'wrench',f:['Где','Волокна','Затухание, дБ']},
+ {k:'test',n:'בדיקה',ru:'Проверка',c:'#4caf50',ic:'check',f:['Результат','Затухание, дБ']},
+ {k:'arunit',n:'ארונית',ru:'ארונית (шкафчик)',c:'#3d7fd0',ic:'brief',f:['Номер ארונית','Адрес','מתחם']},
+ {k:'floorbox',n:'ארונית קומתית',ru:'Этажный шкафчик',c:'#5a8fd8',ic:'layers',f:['Номер','Адрес','Этаж','מתחם']},
+ {k:'splitter',n:'מפצל',ru:'Сплиттер',c:'#8e44ad',ic:'flow',f:['Номер מפצל','Адрес','Коэффициент','מתחם']},
+ {k:'manhole',n:'גוב / שוחה',ru:'Колодец',c:'#6d6d6d',ic:'pinp',f:['Номер','Адрес','מתחם']},
+ {k:'pillar',n:'פילר',ru:'Пиллар',c:'#7a5c3e',ic:'build',f:['Номер פילר','Адрес','מתחם']},
+ {k:'bell',n:'פעמון',ru:'Пэамон',c:'#a0522d',ic:'bell',f:['Номер','Адрес','מתחם']},
+ {k:'pole',n:'עמוד',ru:'Столб',c:'#8d6e63',ic:'flag',f:['Номер','Адрес','מתחם']},
+ {k:'riser',n:'רייזר',ru:'Райзер',c:'#16808a',ic:'list',f:['Номер','Адрес','Этажи','מתחם']},
+ {k:'building',n:'בניין',ru:'Здание',c:'#455a64',ic:'build',f:['Адрес','Тип (PPC/LSB)','Этажи','Номер','מתחם']},
+ {k:'house',n:'בית / וילה',ru:'Дом / вилла',c:'#607d8b',ic:'home',f:['Адрес','Номер','מתחם']},
+ {k:'customer',n:'לקוח',ru:'Клиент',c:'#00897b',ic:'user',f:['Имя','Телефон','Адрес','Номер','מתחם']},
+ {k:'dig',n:'פתיחת בורות',ru:'Рытьё ям',c:'#b26a00',ic:'wrench',f:['Где','Кол-во']},
+ {k:'other',n:'Шаг',ru:'Другое',c:'#5b6b7d',ic:'flag',f:[]}];
+/* разбор текста работы: словарь терминов (иврит / русский) */
+const W_NODES=[
+ ['floorbox','ארונית קומתית|ארוניות קומתיות|ארונית קומה','этажн\\p{L}* шкафчик'],
+ ['arunit','ארונית|ארוניות','арунит'],
+ ['cabinet','ארון|ארונות','шкаф|cabinet'],
+ ['closure','קלוזר|קלוזרים|קלוסר|קלוז׳ר|קלוז\'ר|closer|closure','кло[уy]?[зж]ер|клоузер|муфт'],
+ ['splitter','מפצל|מפצלים|ספליטר','сплит+ер|splitter'],
+ ['manhole','גוב|גובים|שוחה|שוחות','колод[ец]|люк'],
+ ['pillar','פילר|פילרים','пиллар|pillar'],
+ ['bell','פעמון|פעמונים','пaмон|пеамон'],
+ ['riser','רייזר|ריזר|רייזרים','райзер|riser'],
+ ['pole','עמוד|עמודים','столб|опор'],
+ ['hub','מוקד חיבורים|מוקד','узел подключ'],
+ ['building','בניין|בנין|בניינים','здани'],
+ ['house','וילה|וילות|בית|בתים','вилл|частн\\p{L}* дом'],
+ ['customer','לקוחות|לקוח','клиент']];
+const ltrIso=s=>String(s||'').replace(/[\u2066\u2069]/g,'').replace(/([A-Za-z0-9][\w\-\/.]*\d[\w\-\/.]*|\d[\w\-\/.]*[A-Za-z][\w\-\/.]*)/g,'\u2066$1\u2069'),noIso=s=>String(s||'').replace(/[\u2066\u2069]/g,'');
+const W_ADDR=new Set(['building','house','customer']);
+const W_TAGS=[['פתיחת בורות',/פתיחת\s*בורות|рыть|ямы/iu],['תקיע',/תקיע|застр|забит|засор/iu],['התנגדות לקוחות',/התנגדות\s*(?:ה?לקוחות|לקוח)?|сопротивл|возраж/iu],['סירוב',/סירוב(?:\s*ה?לקוח(?:ות)?)?|סרב|отказ/iu]];
+const W_CBLW=/(השחל|פריס|העבר|משיכ|משך|סיב|כבל|протяж|протян|прокладк|кабел|волок|cable|fiber)/iu;
+const W_CBLF=/(?<![A-Za-z\d])([FФ]\s?-?\d{1,3})(?!\d)/iu;
+const W_LAU=/(הפעל|להפעיל|запуск|запуст|launch)/iu,W_INS=/(התקנ|להתקין|установ|install)/iu;
+const W_HOT=/(?:^|[^\p{L}])(?:[ול]?הוט|hot|хот)(?![\p{L}])/iu,W_BZ=/(?:^|[^\p{L}])(?:[ול]?בזק|bezeq|безек|бэзек)(?![\p{L}])/iu;
+const W_PRE='(?<![\\p{L}])([ומשהכלב]{0,3})';
+function workParse(txt){txt=String(txt||'').normalize('NFKC').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'');let t2=txt;const tags=[];
+ W_TAGS.forEach(([n,re])=>{const m=t2.match(re);if(m){tags.push(n);t2=t2.replace(m[0],' '.repeat(m[0].length))}});
+ const hits=[];
+ W_NODES.forEach(([k,he,ru])=>{const re=new RegExp(W_PRE+'('+he+')(?![\\p{L}])|(?<![\\p{L}])('+ru+')\\p{L}*','giu');let m;
+  while((m=re.exec(t2))){const st=m.index+(m[1]||'').length,en=m.index+m[0].length;if(hits.some(h=>st<h.en&&en>h.st))continue;hits.push({k,st,en,word:(m[2]||m[3]).trim()})}});
+ if(!hits.length)return null;hits.sort((a,b)=>a.st-b.st);
+ hits.forEach((h,i)=>{const sl=t2.slice(h.en,i+1<hits.length?hits[i+1].st:t2.length);let id='';
+  if(W_ADDR.has(h.k)){const m=sl.match(/^\s*[:\-–]?\s*((?:PPC|LSB)\s+)?((?:[\p{L}"'׳״.]+\s+){0,3}?\d+[\w\-\/]*)/iu);if(m)id=m[2].trim();const pl=sl.match(/\b(PPC|LSB)\b/i);if(pl)h.sub=pl[1].toUpperCase()}
+  else{const m=sl.match(/^\s*(?:מס['׳"״]?|מספר|№|#|номер|n\.)?\s*[:.\-–]?\s*([A-Za-zА-Яа-я]{0,3}\d[\w\-\/.]*)/u);if(m)id=m[1].replace(/[.,]$/,'')}
+  const bn=sl.match(/(?:בזק|bezeq|безек)\s*(?:מס['׳"״]?|№|#)?\s*[:\-]?\s*([\w\-\/]*\d[\w\-\/]*)/iu);if(bn)h.bzNo=bn[1];
+  const hn=sl.match(/(?:הוט|hot|хот)\s*(?:מס['׳"״]?|№|#)?\s*[:\-]?\s*([\w\-\/]*\d[\w\-\/]*)/iu);if(hn)h.hotNo=hn[1];
+  const mt=sl.match(/מתחם\s*(?:מס['׳"״]?|№|#)?\s*[:\-]?\s*([\w\-\/]*\d[\w\-\/]*)/u);if(mt)h.mt=mt[1];
+  if(id&&!W_ADDR.has(h.k)){const mh=id.match(/^(?:HOT|הוט)[-_]?(.+)$|^(.+?)[-_]?(?:HOT|הוט)$/i),mb=id.match(/^(?:BEZEQ|בזק)[-_]?(.+)$|^(.+?)[-_]?(?:BEZEQ|בזק)$/i);
+   if(mh){if(!h.hotNo)h.hotNo=id}else if(mb){if(!h.bzNo)h.bzNo=id}}
+  if(!id&&(h.bzNo||h.hotNo)&&!W_ADDR.has(h.k))id=h.bzNo||h.hotNo;
+  h.id=id;const fl=sl.match(/(?:קומה|קומות|этаж\p{L}*)\s*(\d+(?:\s*-\s*\d+)?)/iu);if(fl)h.floor=fl[1]});
+ const vi=t2.search(/(?<![\p{L}])(?:דרך|через|via)(?![\p{L}])/iu);
+ if(vi>=0){const pre=hits.filter(h=>h.st<vi),via=hits.filter(h=>h.st>vi);if(pre.length>=2&&via.length){hits.length=0;hits.push(pre[0],...via,...pre.slice(1))}}
+ const cw=W_CBLW.test(t2),f=t2.match(W_CBLF);
+ let spec=f?f[1].replace(/\s|-/g,'').toUpperCase().replace('Ф','F'):'';const kind=/עילי|возд/iu.test(t2)?'עילי':/תת["״']?ק|תתק|подзем/iu.test(t2)?'תת"ק':'';
+ if(!spec&&/סיב|волок|fiber/iu.test(t2)&&!/כבל|кабел/iu.test(t2))spec='סיב';
+ const gmt=(t2.match(/מתחם\s*(?:מס['׳"״]?|№|#)?\s*[:\-]?\s*([\w\-\/]*\d[\w\-\/]*)/u)||[])[1]||'';
+ const w={nodes:hits.map(h=>({k:h.k,id:h.id,word:h.word,sub:h.sub,floor:h.floor,bzNo:h.bzNo||'',hotNo:h.hotNo||'',mt:h.mt||gmt})),cable:cw||!!f?{spec,kind}:null,tags,hot:W_HOT.test(t2),bz:W_BZ.test(t2),
+  launch:W_LAU.test(t2)&&!W_INS.test(t2)};
+ if(hits.some(h=>h.bzNo))w.bz=false;if(hits.some(h=>h.hotNo))w.hot=false;
+ return w}
+const wNodeName=n=>{const s=STEPS.find(x=>x.k===n.k);const base=/[\u0590-\u05FF]/.test(n.word)?n.word.replace(/^(ארוניות קומתיות)$/,'ארונית קומתית'):s.n.split(' / ')[0];return (n.k==='cabinet'||n.k==='arunit')&&WORK_L(n)?'הפעלת '+base:base};
+let WORK_L=()=>false;
+function workChip(w){WORK_L=()=>w.launch;const cs=w.cable?('— '+([w.cable.spec,w.cable.kind].filter(Boolean).join(' ')||'כבל')+' —'):'→';
+ return w.nodes.map(n=>(wNodeName(n)+' '+(n.sub?n.sub+' ':'')+n.id).trim()+(n.mt?' · מתחם '+n.mt:'')+(n.bzNo||(w.bz&&n.id&&!W_ADDR.has(n.k))?' [בזק '+(n.bzNo||n.id)+']':'')+(n.hotNo||(w.hot&&n.id&&!W_ADDR.has(n.k))?' [הוט '+(n.hotNo||n.id)+']':'')).join(' '+cs+' ')+(w.tags.length?'  ⚠ '+w.tags.join(', '):'')}
+
+const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NS='http://www.w3.org/2000/svg';
+const COL={hot:'#e2231a',bz:'#0057b8','':'#37474f'};
+const TY={manhole:'גוב',pole:'עמוד',pillar:'פילר',cabinet:'ארון',closure:'קלוזר',building:'בניין'};
+const SPECS=['F12','F36','F72','F144','F288'];
+/* значки */
+function sym(k,c,done){const g=c;switch(k){
+ case 'manhole':return `<rect x="-18" y="-12" width="36" height="24" rx="2" fill="#fff" stroke="${g}" stroke-width="2.6" stroke-dasharray="5 3"/>`;
+ case 'pole':return `<circle r="10" fill="#fff" stroke="${g}" stroke-width="6"/>`;
+ case 'cabinet':return `<rect x="-20" y="-13" width="40" height="26" rx="3" fill="#fff" stroke="${g}" stroke-width="2.6"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="800" fill="${g}" font-family="Arial">AS</text>`;
+ case 'pillar':return `<rect x="-9" y="-15" width="18" height="30" rx="2" fill="#fff" stroke="${g}" stroke-width="2.6"/><line x1="0" y1="-15" x2="0" y2="15" stroke="${g}" stroke-width="2.6"/>`;
+ case 'closure':return `<rect x="-14" y="-9" width="28" height="18" rx="9" fill="${g}"/><text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Arial">CL</text>`;
+ case 'building':return `<path d="M-15 12 V-3 L0 -14 L15 -3 V12 Z" fill="#fff" stroke="${g}" stroke-width="2.4"/><rect x="-4" y="3" width="8" height="9" fill="${g}"/>`;}}
+const symSvg=(k,c)=>`<svg viewBox="-24 -16 48 32">${sym(k,c)}</svg>`;
+/* данные */
+let seq=1;const N=[],E=[];const S={sel:null,own:'bz',tx:60,ty:0,sc:1};
+const mkN=(k,x,y,o={})=>({id:seq++,k,x,y,no:'',hot:'',bz:'',own:S.own,bzq:'',addr:'',mt:'',done:false,inst:false,launch:false,...o});
+const mkE=(a,b,o={})=>({id:seq++,a,b,spec:'F72',air:false,len:'',done:false,...o});
+const nById=id=>N.find(n=>n.id===id),eById=id=>E.find(e=>e.id===id);
+/* палитра */
+$('#pal').insertAdjacentHTML('beforeend',Object.keys(TY).map(k=>`<div class="pi" data-k="${k}">${symSvg(k,COL[S.own])}<span class="he">${TY[k]}</span></div>`).join('')+`<div class="own"><button data-o="hot">HOT</button><button data-o="bz" class="on">Bezeq</button></div>`);
+function palRefresh(){document.querySelectorAll('.pi').forEach(p=>p.querySelector('svg').outerHTML=symSvg(p.dataset.k,COL[S.own]));document.querySelectorAll('.own button').forEach(b=>b.classList.toggle('on',b.dataset.o===S.own))}
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b){S.own=b.dataset.o;palRefresh()}});
+/* координаты */
+const svg=$('#cv'),world=$('#world');
+function applyT(){world.setAttribute('transform',`translate(${S.tx},${S.ty}) scale(${S.sc})`)}
+function toW(cx,cy){const r=svg.getBoundingClientRect();return{x:(cx-r.left-S.tx)/S.sc,y:(cy-r.top-S.ty)/S.sc}}
+/* рисование */
+function edgeColor(e){const a=nById(e.a),b=nById(e.b);if(e.done)return '#2e9d4f';return '#37474f'}
+const numLab=n=>[n.bz,n.hot,!n.bz&&!n.hot?n.no:''].filter(Boolean).join(' / ');
+function draw(){
+ $('#gE').innerHTML=E.map(e=>{const a=nById(e.a),b=nById(e.b);if(!a||!b)return '';const c=edgeColor(e),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,sel=S.sel&&S.sel.t==='e'&&S.sel.id===e.id;
+  const lab=e.spec+(e.len?' · '+e.len+' м':''),w=lab.length*7+16;
+  return `<g class="edge${sel?' sel':''}" data-e="${e.id}"><line class="eh" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/><line class="ev" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="3.5" ${e.air?'stroke-dasharray="9 6"':''} stroke-linecap="round"/>
+  <g class="elab" transform="translate(${mx},${my})"><line x1="0" y1="-10" x2="0" y2="-17" stroke="${sel?'#1f6fd1':c}" stroke-width="1.5"/><rect x="${-w/2}" y="-36" width="${w}" height="19" rx="5" stroke="${sel?'#1f6fd1':c}"/><text x="0" y="-22.5" text-anchor="middle" fill="${c}">${esc(lab)}</text>
+  <circle data-ecb="${e.id}" r="9" fill="${e.done?'#2e9d4f':'#fff'}" stroke="${c}" stroke-width="2.5"/>${e.done?`<path d="M-4 0 l3 3 l5 -6" stroke="#fff" stroke-width="2.2" fill="none" pointer-events="none"/>`:''}</g></g>`}).join('');
+ $('#gN').innerHTML=N.map(n=>{const c=COL[n.own],sel=S.sel&&S.sel.t==='n'&&S.sel.id===n.id,cab=n.k==='cabinet';const fin=cab?n.launch:n.done;
+  const st=cab?(n.launch?'запущен':n.inst?'установлен':''):(n.done?'✓':'');
+  const lab=numLab(n);const bx=n.k==='cabinet'?22:n.k==='manhole'?20:n.k==='pillar'?13:15;
+  const ICO={ham:(x,on)=>{const c=on?'#111':'#8a94a3';return `<g transform="translate(${x},-24) scale(.47) translate(-12.04,-12.36)" pointer-events="none"><g transform="rotate(-40 12 12)"><path d="M3.6 3.4h4.4v1.4h6.4c2.6 0 4.6 1 5.6 2.6-1.6-.4-3.4-.5-5.6-.5v1.5H8v1.4H3.6z" fill="${c}"/><rect x="9.6" y="8.6" width="3.2" height="12.6" rx="1.6" fill="${c}"/></g></g>`},
+   bulb:(x,on)=>{const c=on?'#ffd600':'#8a94a3',b=on?'#fff':c;const ray=(a)=>{const r=Math.PI*a/180;return `<line x1="${12+Math.cos(r)*8.2}" y1="${9.4+Math.sin(r)*8.2}" x2="${12+Math.cos(r)*10.4}" y2="${9.4+Math.sin(r)*10.4}" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`};
+    return `<g transform="translate(${x},-24) scale(.56) translate(-12,-9.9)" pointer-events="none"><g transform="translate(0 1) scale(.92) translate(1 0)"><path d="M12 3.2a6.2 6.2 0 0 0-3.7 11.2c.7.6 1.1 1.3 1.1 2.1v.7h5.2v-.7c0-.8.4-1.5 1.1-2.1A6.2 6.2 0 0 0 12 3.2z" fill="${c}"/><rect x="9.4" y="17.9" width="5.2" height="1.5" rx=".6" fill="${b}"/><rect x="10" y="20" width="4" height="1.5" rx=".7" fill="${b}"/></g>${[-90,-135,-45,180,0].map(ray).join('')}</g>`}};
+  const ckb=(cx,on,key,ic)=>`<g class="nck" data-nck="${n.id}" data-key="${key}"><title>${key==='inst'?'Установка':key==='launch'?'Запуск':'Выполнено'}</title><circle cx="${cx}" cy="-24" r="8.5" fill="${on?'#2e9d4f':'#fff'}" stroke="${on?'#2e9d4f':'#9aa6b5'}" stroke-width="2"/>${ic?ICO[ic](cx,on):(on?`<path d="M${cx-3.5} -24 l2.5 2.5 l4.5 -5" stroke="#fff" stroke-width="2" fill="none" pointer-events="none"/>`:'')}</g>`;
+  return `<g class="node${sel?' sel':''}" data-n="${n.id}" transform="translate(${n.x},${n.y})"><rect class="hit" x="-30" y="-34" width="60" height="76"/><g class="sym">${sym(n.k,c)}</g>
+  ${cab?ckb(-10,n.inst,'inst','ham')+ckb(10,n.launch,'launch','bulb'):ckb(bx,n.done,'done','')}
+  ${(()=>{const L=[];if(n.bz)L.push([n.bz,'#0057b8',!n.bzq]);if(n.hot)L.push([n.hot,'#e2231a']);if(!L.length)L.push([n.no||'—','#16202c']);const y0=n.k==='cabinet'||n.k==='pillar'?34:30;return L.map((l,i)=>`<text class="nlab" y="${y0+i*14}" text-anchor="middle" direction="ltr" style="fill:${l[1]}">${esc(l[0])}${l[2]?'<tspan style="fill:#e53935"> ⚠</tspan>':''}</text>`).join('')})()}
+  <g class="hdl" data-h="${n.id}"><title>Потяните отсюда к другому значку — проложить кабель</title><circle cx="${cab?27:n.k==='manhole'?25:n.k==='pillar'?16:19}" cy="0" r="7"/><path d="M${(cab?27:n.k==='manhole'?25:n.k==='pillar'?16:19)-3.5} 0 h7 M${cab?27:n.k==='manhole'?25:n.k==='pillar'?16:19} -3.5 v7" stroke="#1f6fd1" stroke-width="1.8"/></g></g>`}).join('');
+ side()}
+/* правая панель */
+
+/* ===== журнал «Выполнено · בוצע» ===== */
+const MAN=[];const T={};const stamp=(key,on)=>{if(on)T[key]=T[key]||Date.now();else delete T[key]};
+const idHe=n=>{const p=[];if(n.bz)p.push('בזק '+n.bz);if(n.hot)p.push('הוט '+n.hot);if(!p.length&&n.no)p.push(n.no);return p.join(', ')};
+const nmHe=n=>{const t=TY[n.k];const id=idHe(n);return t+(id?' '+(n.bz&&!n.hot?n.bz:n.hot&&!n.bz?n.hot:n.no||''):'')+(n.bz&&n.hot?` (בזק ${n.bz}, הוט ${n.hot})`:n.bz?' (בזק)':n.hot?' (הוט)':'')};
+function doneLog(){const L=[];
+ E.forEach(e=>{if(!e.done)return;const a=nById(e.a),b=nById(e.b);if(!a||!b)return;L.push({t:T['e'+e.id],s:`נמשך כבל ${e.spec} ${e.air?'עילי':'תת"ק'} מ${nmHe(a)} ל${nmHe(b)}${e.len?' · '+e.len+' מ\'':''}`})});
+ N.forEach(n=>{if(n.k==='cabinet'){if(n.inst)L.push({t:T['n'+n.id+'inst'],s:`הותקן ארון ${nmHe(n).replace(/^ארון /,'')}`});if(n.launch)L.push({t:T['n'+n.id+'launch'],s:`הופעל ארון ${nmHe(n).replace(/^ארון /,'')}`})}
+  else if(n.done){const v={closure:'הותקן',building:'חובר',manhole:'בוצע',pole:'בוצע',pillar:'בוצע'}[n.k]||'בוצע';L.push({t:T['n'+n.id+'done'],s:`${v} ${nmHe(n)}`})}});
+ MAN.forEach(m=>L.push(m));L.sort((a,b)=>(a.t||0)-(b.t||0));return L}
+const tfmt=t=>t?new Date(t).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
+function logHtml(){const L=doneLog();
+ return `<div class="tile logt"><span style="display:flex;align-items:center;gap:6px">✅ Выполнено · <b class="he" style="color:#16202c">בוצע</b>${L.length?`<button class="cp" id="logCopy">копировать</button>`:''}</span>
+ ${L.length?`<ol class="log he">${L.map(l=>`<li>${esc(l.s)}${l.t?`<small>${tfmt(l.t)}</small>`:''}</li>`).join('')}</ol>`:'<div style="color:#8a94a3;font-size:12.5px">Пока пусто. Отметьте кабель или значок — пункт появится здесь сам.</div>'}
+ <div style="display:flex;gap:6px;margin-top:4px"><input id="manIn" class="he" placeholder="+ добавить пункт вручную" style="font-weight:500;font-size:13px;border-bottom:1px dashed #cfd6df!important"><button class="cp" id="manAdd">+</button></div></div>`}
+function side(){const sd=$('#side');const sel=S.sel;
+ const fin=N.filter(n=>n.k==='cabinet'),last=fin[fin.length-1],bzMiss=N.filter(n=>n.bz&&!n.bzq).length;
+ const sum=logHtml()+`<div class="sum"><span>Точек: <b>${N.length}</b> · кабелей: <b>${E.length}</b> (проложено ${E.filter(e=>e.done).length})</span>${bzMiss?`<span style="color:#c62828">⚠ Bezeq без номера заказа: <b style="color:#c62828">${bzMiss}</b> — ${N.filter(n=>n.bz&&!n.bzq).map(n=>TY[n.k]+' '+esc(n.bz)).join(', ')}</span><span style="font-size:11.5px">После «Создать» они попадут в общий список Bezeq: красная метка на главном экране, напоминания, PDF и Excel.</span>`:''}<span>${last&&last.launch?'<b style="color:#2e9d4f">✅ Процесс завершён — шкаф запущен</b>':'Процесс завершится, когда конечный шкаф будет запущен'}</span></div>`;
+ if(!sel){sd.innerHTML=`<div class="empty"><b>Как рисовать</b><br>• Перетащите значок с панели слева на холст.<br>• Кабель: наведите на значок — сбоку появится синий «+». Потяните от него к другому значку.<br>• Нажмите на значок или кабель — здесь появятся его данные.<br>• Кружок на значке — отметка «выполнено» (у шкафа: 🔨 — установка, 💡 — запуск).<br>• Кружок на кабеле — «проложен».<br>• Двойной клик по кабелю — вставить גוב, עמוד или פילר.<br>• Холст двигается мышью, колесо — масштаб.<br>• Delete — удалить выбранное.</div>`+sum;return}
+ if(sel.t==='n'){const n=nById(sel.id);if(!n){S.sel=null;return side()}const cab=n.k==='cabinet';
+  sd.innerHTML=`<div class="sh">${symSvg(n.k,COL[n.own]).replace('<svg','<svg width="34" height="24"')}<span class="he">${TY[n.k]} ${esc(numLab(n))}</span><button class="del" data-del>Удалить</button></div>
+  <div class="tile"><span>Тип</span><div class="seg">${Object.keys(TY).map(k=>`<button class="${n.k===k?'on':''}" data-nk="${k}">${TY[k]}</button>`).join('')}</div></div>
+  <div class="tile"><span>Чья инфраструктура</span><div class="seg"><button class="hot${n.own==='hot'?' on':''}" data-no="hot">HOT</button><button class="bz${n.own==='bz'?' on':''}" data-no="bz">Bezeq</button></div></div>
+  <div class="t2"><div class="tile" style="box-shadow:inset 3px 0 0 #e2231a"><span style="color:#e2231a">Номер HOT</span><input dir="ltr" data-f="hot" value="${esc(n.hot)}" placeholder="—"></div><div class="tile" style="box-shadow:inset 3px 0 0 #0057b8"><span style="color:#0057b8">Номер Bezeq</span><input dir="ltr" data-f="bz" value="${esc(n.bz)}" placeholder="—"></div></div>
+
+  <div class="tile"><span>מתחם</span><input data-f="mt" value="${esc(n.mt)}"></div>
+  <div class="tile"><span>📍 Адрес</span><input class="he" data-f="addr" value="${esc(n.addr)}" placeholder="добавить"></div>
+  ${n.bz?`<div class="tile${n.bzq?'':' red'}"><span>${n.bzq?'':'⚠ '}Номер заказа Bezeq</span><input dir="ltr" data-f="bzq" value="${esc(n.bzq)}" placeholder="нужен номер"></div>`:''}
+  <div class="tile"><span>Статус</span><div class="seg">${cab?`<button class="${n.inst?'on ok':''}" data-nt="inst">Установка</button><button class="${n.launch?'on ok':''}" data-nt="launch">Запуск</button>`:`<button class="${n.done?'':'on'}" data-nd="0">Не сделано</button><button class="${n.done?'on ok':''}" data-nd="1">${n.k==='manhole'||n.k==='pole'?'Пройдено':'Выполнено'}</button>`}</div></div>`+sum}
+ else{const e=eById(sel.id);if(!e){S.sel=null;return side()}const a=nById(e.a),b=nById(e.b);
+  sd.innerHTML=`<div class="sh">Кабель <small class="he">${TY[a.k]} ${esc(numLab(a))} → ${TY[b.k]} ${esc(numLab(b))}</small><button class="del" data-del>Удалить</button></div>
+  <div class="tile"><span>Тип кабеля</span><div class="seg">${SPECS.map(s=>`<button class="${e.spec===s?'on':''}" data-es="${s}">${s}</button>`).join('')}</div></div>
+  <div class="tile"><span>Прокладка</span><div class="seg"><button class="${e.air?'':'on'}" data-ea="0">━ Подземный (תת"ק)</button><button class="${e.air?'on':''}" data-ea="1">┅ Воздушный (עילי)</button></div></div>
+  <div class="t2"><div class="tile"><span>Длина, м</span><input dir="ltr" inputmode="numeric" data-ef="len" value="${esc(e.len)}"></div><div class="tile"><span>Статус</span><div class="seg"><button class="${e.done?'on ok':''}" data-ed="1">Проложен</button></div></div></div>
+  <div class="tile"><span>Вставить точку на этот кабель</span><div class="seg"><button data-split="manhole">+ גוב</button><button data-split="pole">+ עמוד</button><button data-split="pillar">+ פילר</button></div></div>`+sum}}
+$('#side').addEventListener('click',ev=>{const t=ev.target;if(t.id==='logCopy'){const txt=doneLog().map((l,i)=>(i+1)+'. '+l.s).join('\n');try{navigator.clipboard.writeText(txt).then(()=>toast('Скопировано'))}catch(_){}return}
+ if(t.id==='manAdd'){const i=$('#manIn');if(i.value.trim()){MAN.push({t:Date.now(),s:i.value.trim()});draw()}return}
+ const sel=S.sel;if(!sel)return;
+ if(sel.t==='n'){const n=nById(sel.id);const q=a=>t.closest('['+a+']');
+  if(q('data-nk')){n.k=q('data-nk').dataset.nk;draw()}if(q('data-no')){n.own=q('data-no').dataset.no;if(n.no){if(n.own==='hot'&&!n.hot)n.hot=n.no;if(n.own==='bz'&&!n.bz)n.bz=n.no;n.no=''}draw()}
+  if(q('data-nt')){const k=q('data-nt').dataset.nt;n[k]=!n[k];if(k==='launch'&&n.launch)n.inst=true;if(k==='inst'&&!n.inst)n.launch=false;['inst','launch'].forEach(x=>stamp('n'+n.id+x,n[x]));draw()}
+  if(q('data-nd')){n.done=q('data-nd').dataset.nd==='1';stamp('n'+n.id+'done',n.done);draw()}
+  if(q('data-del')){delSel()}}
+ else{const e=eById(sel.id);const q=a=>t.closest('['+a+']');
+  if(q('data-es')){e.spec=q('data-es').dataset.es;draw()}if(q('data-ea')){e.air=q('data-ea').dataset.ea==='1';draw()}
+  if(q('data-ed')){e.done=!e.done;stamp('e'+e.id,e.done);draw()}if(q('data-split')){split(e,q('data-split').dataset.split)}if(q('data-del'))delSel()}});
+$('#side').addEventListener('input',ev=>{const t=ev.target,sel=S.sel;if(!sel)return;const keep=t.dataset.f||t.dataset.ef,pos=t.selectionStart;
+ if(t.dataset.f){const n=nById(sel.id);n[t.dataset.f]=t.value.trim();if(t.dataset.f==='hot'&&n.hot&&!n.bz)n.own='hot';if(t.dataset.f==='bz'&&n.bz&&!n.hot)n.own='bz'}if(t.dataset.ef)eById(sel.id)[t.dataset.ef]=t.value.replace(/[^\d.]/g,'');
+ draw();const n=$(`#side [data-${t.dataset.f?'f':'ef'}="${keep}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}});
+function delSel(){const s=S.sel;if(!s)return;if(s.t==='n'){const i=N.findIndex(n=>n.id===s.id);N.splice(i,1);for(let j=E.length-1;j>=0;j--)if(E[j].a===s.id||E[j].b===s.id)E.splice(j,1)}else E.splice(E.findIndex(e=>e.id===s.id),1);S.sel=null;draw()}
+function split(e,k){const a=nById(e.a),b=nById(e.b);const m=mkN(k,(a.x+b.x)/2,(a.y+b.y)/2-0,{own:a.own});N.push(m);const e2=mkE(m.id,e.b,{spec:e.spec,air:e.air});e.b=m.id;E.push(e2);
+ // раздвинуть точки, если тесно
+ S.sel={t:'n',id:m.id};draw();toast(TY[k]+' вставлен на кабель — впишите номер');setTimeout(()=>{const i=$('#side [data-f='+(S.own==='hot'?'hot':S.own==='bz'?'bz':'no')+']');i&&i.focus()},30)}
+/* мышь / палец на холсте */
+let drag=null;
+svg.addEventListener('pointerdown',ev=>{if(ev.button===2)return;const t=ev.target;$('#menu').classList.remove('on');
+ const h=t.closest('[data-h]');if(h){const n=nById(+h.dataset.h);drag={m:'link',from:n,x:n.x,y:n.y};svg.setPointerCapture(ev.pointerId);return}
+ const nk=t.closest('[data-nck]');if(nk){const n=nById(+nk.dataset.nck),k=nk.dataset.key;n[k]=!n[k];if(k==='launch'&&n.launch)n.inst=true;if(k==='inst'&&!n.inst)n.launch=false;['done','inst','launch'].forEach(x=>stamp('n'+n.id+x,n[x]));S.sel={t:'n',id:n.id};draw();toast(n[k]?(k==='inst'?'Шкаф установлен':k==='launch'?'Шкаф запущен':'Отмечено: выполнено'):'Отметка снята');return}
+ const cb=t.closest('[data-ecb]');if(cb){const e=eById(+cb.dataset.ecb);e.done=!e.done;stamp('e'+e.id,e.done);S.sel={t:'e',id:e.id};draw();return}
+ const ng=t.closest('[data-n]');if(ng){const n=nById(+ng.dataset.n),p=toW(ev.clientX,ev.clientY);drag={m:'node',n,dx:p.x-n.x,dy:p.y-n.y,moved:false,sx:ev.clientX,sy:ev.clientY};svg.setPointerCapture(ev.pointerId);return}
+ const eg=t.closest('[data-e]');if(eg){const id=+eg.dataset.e,now=Date.now();if(S.lastE===id&&now-S.lastT<400){S.lastE=null;const e=eById(id);menuAt(ev.clientX,ev.clientY,'Вставить на кабель',['manhole','pole','pillar'],k=>split(e,k));return}S.lastE=id;S.lastT=now;S.sel={t:'e',id};draw();return}
+ drag={m:'pan',sx:ev.clientX,sy:ev.clientY,tx:S.tx,ty:S.ty,moved:false};svg.classList.add('pan');svg.setPointerCapture(ev.pointerId)});
+svg.addEventListener('pointermove',ev=>{if(!drag)return;
+ if(drag.m==='pan'){S.tx=drag.tx+ev.clientX-drag.sx;S.ty=drag.ty+ev.clientY-drag.sy;if(Math.abs(ev.clientX-drag.sx)+Math.abs(ev.clientY-drag.sy)>3)drag.moved=true;applyT();return}
+ const p=toW(ev.clientX,ev.clientY);
+ if(drag.m==='node'){if(Math.abs(ev.clientX-drag.sx)+Math.abs(ev.clientY-drag.sy)>3)drag.moved=true;if(drag.moved){drag.n.x=Math.round((p.x-drag.dx)/10)*10;drag.n.y=Math.round((p.y-drag.dy)/10)*10;draw()}return}
+ if(drag.m==='link'){$('#gT').innerHTML=`<line x1="${drag.x}" y1="${drag.y}" x2="${p.x}" y2="${p.y}" stroke="#1f6fd1" stroke-width="3" stroke-dasharray="6 4"/>`}});
+svg.addEventListener('pointerup',ev=>{if(!drag)return;const d=drag;drag=null;svg.classList.remove('pan');
+ if(d.m==='pan'&&!d.moved){S.sel=null;draw()}
+ if(d.m==='node'&&!d.moved){S.sel={t:'n',id:d.n.id};draw()}
+ if(d.m==='link'){$('#gT').innerHTML='';const el=document.elementFromPoint(ev.clientX,ev.clientY);const ng=el&&el.closest&&el.closest('[data-n]');
+  if(ng&&+ng.dataset.n!==d.from.id){const to=+ng.dataset.n;if(!E.some(e=>(e.a===d.from.id&&e.b===to)||(e.a===to&&e.b===d.from.id))){const e=mkE(d.from.id,to,{spec:lastSpec()});E.push(e);S.sel={t:'e',id:e.id};draw();toast('Кабель проложен: выберите тип справа')}}
+  else{const p=toW(ev.clientX,ev.clientY);menuAt(ev.clientX,ev.clientY,`Куда тянем кабель?`,['manhole','pole','pillar','cabinet','closure','building'],k=>{const n=mkN(k,Math.round(p.x/10)*10,Math.round(p.y/10)*10,{own:d.from.own});N.push(n);const e=mkE(d.from.id,n.id,{spec:lastSpec()});E.push(e);S.sel={t:'n',id:n.id};draw();setTimeout(()=>{const i=$('#side [data-f='+(S.own==='hot'?'hot':S.own==='bz'?'bz':'no')+']');i&&i.focus()},30)})}}});
+const lastSpec=()=>E.length?E[E.length-1].spec:'F72';
+svg.addEventListener('dblclick',ev=>{const eg=ev.target.closest('[data-e]');if(!eg)return;const e=eById(+eg.dataset.e);menuAt(ev.clientX,ev.clientY,'Вставить на кабель',['manhole','pole','pillar'],k=>split(e,k))});
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const r=svg.getBoundingClientRect(),cx=ev.clientX-r.left,cy=ev.clientY-r.top,f=ev.deltaY<0?1.1:1/1.1,ns=Math.min(2.5,Math.max(.4,S.sc*f));S.tx=cx-(cx-S.tx)*ns/S.sc;S.ty=cy-(cy-S.ty)*ns/S.sc;S.sc=ns;applyT()},{passive:false});
+$('#zin').onclick=()=>zoomC(1.2);$('#zout').onclick=()=>zoomC(1/1.2);$('#zfit').onclick=fit;
+function zoomC(f){const r=svg.getBoundingClientRect(),cx=r.width/2,cy=r.height/2,ns=Math.min(2.5,Math.max(.4,S.sc*f));S.tx=cx-(cx-S.tx)*ns/S.sc;S.ty=cy-(cy-S.ty)*ns/S.sc;S.sc=ns;applyT()}
+function fit(){if(!N.length)return;const r=svg.getBoundingClientRect(),xs=N.map(n=>n.x),ys=N.map(n=>n.y),x0=Math.min(...xs)-70,x1=Math.max(...xs)+70,y0=Math.min(...ys)-60,y1=Math.max(...ys)+70;
+ S.sc=Math.min(1.6,Math.max(.4,Math.min((r.width-110)/(x1-x0),(r.height-40)/(y1-y0))));S.tx=100+(r.width-100-(x1-x0)*S.sc)/2-x0*S.sc;S.ty=(r.height-(y1-y0)*S.sc)/2-y0*S.sc;applyT()}
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&document.activeElement&&document.activeElement.id==='manIn'){$('#manAdd').click();return}
+if((ev.key==='Delete'||ev.key==='Backspace')&&S.sel&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ev.preventDefault();delSel()}if(ev.key==='Escape'){S.sel=null;$('#menu').classList.remove('on');draw()}});
+/* меню */
+function menuAt(x,y,title,keys,cb){const m=$('#menu');m.innerHTML=`<div class="mh">${title}</div>`+keys.map(k=>`<button data-mk="${k}">${symSvg(k,COL[S.own])}<span class="he">${TY[k]}</span></button>`).join('');
+ m.classList.add('on');const r=m.getBoundingClientRect();m.style.left=Math.min(x,innerWidth-r.width-8)+'px';m.style.top=Math.min(y,innerHeight-r.height-8)+'px';m.onclick=ev=>{const b=ev.target.closest('[data-mk]');if(!b)return;m.classList.remove('on');cb(b.dataset.mk)}}
+document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('#menu')&&!ev.target.closest('#cv'))$('#menu').classList.remove('on')});
+/* перетаскивание с палитры */
+let pd=null;
+$('#pal').addEventListener('pointerdown',ev=>{const p=ev.target.closest('.pi');if(!p)return;ev.preventDefault();pd={k:p.dataset.k,g:document.createElement('div')};pd.g.className='ghost';pd.g.innerHTML=symSvg(pd.k,COL[S.own]).replace('<svg','<svg width="56" height="38"');document.body.appendChild(pd.g);moveGhost(ev)});
+function moveGhost(ev){if(pd){pd.g.style.left=ev.clientX-28+'px';pd.g.style.top=ev.clientY-19+'px'}}
+document.addEventListener('pointermove',moveGhost);
+document.addEventListener('pointerup',ev=>{if(!pd)return;const k=pd.k;pd.g.remove();pd=null;const r=svg.getBoundingClientRect();
+ if(ev.clientX>r.left+96&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom){const p=toW(ev.clientX,ev.clientY);const n=mkN(k,Math.round(p.x/10)*10,Math.round(p.y/10)*10);N.push(n);S.sel={t:'n',id:n.id};draw();setTimeout(()=>{const i=$('#side [data-f='+(S.own==='hot'?'hot':S.own==='bz'?'bz':'no')+']');i&&i.focus()},30)}
+ else if(ev.clientX>r.left&&ev.clientX<r.left+96){const c=toW(r.left+r.width/2,r.top+r.height/2);const n=mkN(k,Math.round(c.x/10)*10,Math.round(c.y/10)*10);N.push(n);S.sel={t:'n',id:n.id};draw()}});
+/* из текста */
+function build(txt){const w=workParse(txt);if(!w||!w.nodes.length){toast('Не нашёл точек в тексте');return}N.length=0;E.length=0;
+ const map=k=>k==='manhole'?'manhole':k==='pole'?'pole':k==='pillar'?'pillar':k==='cabinet'||k==='arunit'||k==='floorbox'?'cabinet':k==='closure'?'closure':k==='building'||k==='house'||k==='customer'?'building':'manhole';
+ const sp=w.cable&&w.cable.spec&&SPECS.includes(w.cable.spec)?w.cable.spec:'F72',air=!!(w.cable&&w.cable.kind==='עילי');
+ w.nodes.forEach((n,i)=>{const own=n.hotNo?'hot':n.bzNo?'bz':'';N.push(mkN(map(n.k),-i*190,0,{bz:n.bzNo||'',hot:n.hotNo||'',no:(n.bzNo||n.hotNo)?'':n.id,own,mt:n.mt||''}));if(i)E.push(mkE(N[i-1].id,N[i].id,{spec:sp,air}))});
+ S.sel=null;draw();fit();toast('Схема построена: можно двигать, соединять и добавлять точки')}
+$('#build').onclick=()=>build($('#desc').value);$('#desc').addEventListener('keydown',e=>{if(e.key==='Enter')build($('#desc').value)});
+
+function toast(t){const x=$('#toast');x.textContent=t;x.classList.add('on');clearTimeout(window.__t);window.__t=setTimeout(()=>x.classList.remove('on'),2200)}
+
+const PM=m=>{try{if(parent!==window)parent.postMessage(Object.assign({rtScheme:1},m),'*')}catch(e){}};
+function dump(){return {v:1,N:JSON.parse(JSON.stringify(N)),E:JSON.parse(JSON.stringify(E)),seq,MAN:JSON.parse(JSON.stringify(MAN)),T:{...T},title:$('#name').value.trim(),city:$('#city').value.trim(),desc:$('#desc').value.trim(),view:{tx:S.tx,ty:S.ty,sc:S.sc}}}
+const pathHtml=p=>p.length?'📁 '+p.slice(0,-1).map(x=>`<span class="he">${esc(x)}</span> › `).join('')+`<b class="he">${esc(p[p.length-1])}</b>`:'📁 <b>Без папки</b>';
+function load(m){const d=m.data||{};N.length=0;E.length=0;(d.N||[]).forEach(n=>N.push(n));(d.E||[]).forEach(e=>E.push(e));
+ seq=d.seq||Math.max(0,...N.map(n=>n.id),...E.map(e=>e.id))+1;MAN.length=0;(d.MAN||[]).forEach(x=>MAN.push(x));Object.keys(T).forEach(k=>delete T[k]);Object.assign(T,d.T||{});
+ $('#name').value=d.title||'';$('#city').value=d.city||'';$('#cityL').innerHTML=(m.cities||[]).map(c=>`<option value="${esc(c)}">`).join('');$('#desc').value=d.desc||'';$('#hdKind').textContent=m.isNew?'Новая схема':'Схема';$('#hdPath').innerHTML=pathHtml(m.path||[]);$('#create').textContent=m.isNew?'Создать':'Готово';
+ S.sel=null;draw();side();if(d.view&&N.length){S.tx=d.view.tx;S.ty=d.view.ty;S.sc=d.view.sc;applyT()}else if(N.length)fit();if(!N.length)setTimeout(()=>$('#desc').focus(),60)}
+addEventListener('message',e=>{const m=e.data;if(!m||!m.rtScheme)return;if(m.type==='load')load(m);else if(m.type==='saveClose')$('#create').click()});
+$('#save').onclick=()=>{PM({type:'save',data:dump(),close:false});toast('Сохранено')};
+$('#create').onclick=()=>PM({type:'save',data:dump(),close:true});
+$('#cancel').onclick=$('#xbtn').onclick=()=>PM({type:'cancel'});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('#save').click()}else if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('#create').click()}},true);
+applyT();draw();side();PM({type:'ready'});
+
+}
+</script></body></html>

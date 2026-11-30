@@ -590,6 +590,8 @@ html.desk .fm .fmp+em{grid-column:4}
 html.desk .fm.task .fmr>em,html.desk .fm.fnote .fmr>em{grid-column:4}
 /* остальные экраны — по центру */
 html.desk #main>*:not(.board2):not(.fml):not(.fmcrumb):not(.fmadd):not(.fmhead):not(.cal){max-width:980px}
+html.desk #main>.ovg,html.desk #main>.scg,html.desk #main>.ovtb,html.desk #main>.ovst,html.desk #main>.sctb{max-width:none!important}
+@media (min-width:1900px){.ovg{grid-template-columns:repeat(auto-fill,minmax(460px,1fr))}}
 html.desk ::-webkit-scrollbar{width:10px;height:10px}html.desk ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 40%,transparent);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
 
 .fmp{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.fmp em{font-style:normal;font-size:calc(14px*var(--z,1));color:var(--mut)}
@@ -744,8 +746,8 @@ input::placeholder,textarea::placeholder{direction:rtl;text-align:right}
 .bzban svg{width:20px;height:20px;flex:none}.bzban span{flex:1;min-width:0;display:flex;flex-direction:column}.bzban b{font-size:calc(15px*var(--z,1))}.bzban small{opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(12.5px*var(--z,1))}
 @keyframes bzp{0%,100%{box-shadow:0 0 0 0 #e5393566}50%{box-shadow:0 0 0 6px #e5393500}}
 html.desk .bzban{width:auto;margin:0 0 12px;max-width:900px}
-[data-v=board][data-bz]{position:relative}[data-v=board][data-bz]::after{content:attr(data-bz);position:absolute;top:2px;inset-inline-end:14%;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
-html.desk [data-v=board][data-bz]::after{top:50%;transform:translateY(-50%);inset-inline-end:12px}
+[data-v=overview][data-bz]{position:relative}[data-v=overview][data-bz]::after{content:attr(data-bz);position:absolute;top:2px;inset-inline-end:14%;min-width:18px;height:18px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+html.desk [data-v=overview][data-bz]::after{top:50%;transform:translateY(-50%);inset-inline-end:12px}
 .bzc{color:#0057b8;font-weight:700;gap:4px}
 
 .opg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opl{display:flex;flex-direction:column;gap:4px;font-size:calc(13px*var(--z,1));font-weight:700}.opl.hot span{color:#e2231a}.opl.bz span{color:#0057b8}
@@ -755,6 +757,85 @@ html.desk [data-v=board][data-bz]::after{top:50%;transform:translateY(-50%);inse
 .btn.xl{background:#1d6f42;color:#fff}#sheet .ft .btn[data-act=bzCopyAll]{flex:0 0 52px}
 #title{text-align:left;unicode-bidi:plaintext}
 #dside .dsrc{outline:2px solid #4fc3f7;outline-offset:-2px;border-radius:8px}
+/* ===== v1.0.28: Обзор C, карточка D, схемы ===== */
+.ovtb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 10px}
+.ovcity{display:flex;align-items:center;gap:6px;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;padding:0 8px;height:38px;font-size:12.5px;color:var(--mut)}
+.ovcity select{border:0;background:transparent;font:600 14px var(--ff,inherit);color:var(--ink);outline:none;max-width:150px;direction:rtl}
+.ovq{flex:1 1 220px;max-width:520px;display:flex;align-items:center;gap:6px;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;padding:0 10px;height:38px;color:var(--mut)}
+.ovq svg{width:16px;height:16px;flex:none}.ovq input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:14px;color:var(--ink);direction:rtl;unicode-bidi:plaintext;text-align:start}
+.ovbz{height:30px;padding:0 10px;border-radius:15px;background:#fdecea;color:#c62828;font-size:12.5px;font-weight:700;border:1px solid #f5c2bd;white-space:nowrap}
+.ovadd{height:38px;padding:0 14px;border-radius:10px;background:#1f6fd1;color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-inline-start:auto}
+.ovadd svg{width:16px;height:16px}
+.ovst{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ovst button{height:32px;padding:0 12px;border-radius:9px;background:var(--card,#fff);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+.ovst button b{margin-inline-start:6px;font-size:14px}.ovst button.on{border-color:#1f6fd1;background:#e8f1fd;color:#174f97}
+.ovst .c-today b{color:#e08a00}.ovst .c-over b{color:#e2231a}.ovst .c-wait b{color:#7b2ff7}.ovst .c-done b{color:#2e9d4f}.ovst .c-open b{color:#1f6fd1}
+.ovg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px;align-items:start;padding-bottom:70px}
+.ovc{background:var(--card,#fff);border-radius:14px;box-shadow:0 1px 3px #0000001a;overflow:hidden}
+.ovch{display:flex;align-items:baseline;gap:8px;padding:12px 14px 6px}.ovch b{font-size:17px;flex:1}.ovch span{font-size:12px;color:var(--mut)}
+.ovbar{display:flex;height:5px;margin:0 14px 8px;border-radius:3px;overflow:hidden;background:#c9d0d9}.ovbar i{display:block;height:100%}
+.ovbd{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}.ovbd span{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px}
+.ovbd .b-over{background:#fdecea;color:#c62828}.ovbd .b-bz{background:#e8f1fd;color:#0057b8}
+.ovr{display:flex;align-items:center;gap:8px;padding:6px 14px;border-top:1px solid var(--line);min-height:42px}
+.ovr:hover{background:var(--bg2)}
+.ovck{width:22px;height:22px;border-radius:50%;border:2px solid #b8c0cc;flex:none;display:grid;place-items:center;background:transparent;color:#fff}
+.ovck svg{width:14px;height:14px}.ovr.dn .ovck{background:#2e9d4f;border-color:#2e9d4f}
+.ovi{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;background:#e8f1fd;color:#1f6fd1}.ovi svg{width:15px;height:15px}
+.ovi.k-rm{background:#fff4e0;color:#e08a00}.ovi.k-fl{background:#efe8fb;color:#7b2ff7}
+.ovt{flex:1;min-width:0;text-align:start;font-size:14px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}
+.ovt bdi{unicode-bidi:plaintext}.ovr.dn .ovt{color:var(--mut);text-decoration:line-through}
+.ovw{color:#e2231a;font-style:normal;margin-inline-start:6px}
+.ovd{font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink)}.ovd.d-over{color:#e2231a}.ovd.d-today{color:#e08a00}
+.ovs{font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#eef1f5;color:#56606e}
+.ovs.s-work{background:#e8f1fd;color:#1f6fd1}.ovs.s-wait{background:#fff4e0;color:#b26a00}.ovs.s-done{background:#e6f4ea;color:#2e7d32}
+.ovmore{display:block;width:100%;padding:8px;border-top:1px solid var(--line);font-size:12.5px;font-weight:700;color:#1f6fd1}
+.ovempty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 10px;line-height:1.6}
+.popm{position:fixed;z-index:80;background:var(--card,#fff);border-radius:12px;box-shadow:0 10px 30px #0000002e;padding:6px;min-width:230px}
+.popm .row{border-radius:8px;border:0!important;min-height:40px}.popm .mh2{font-size:12px;color:var(--mut);padding:4px 10px 6px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popm hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.dsh .dsadd{float:right;width:22px;height:22px;border-radius:6px;background:#ffffff1f;color:#fff;display:inline-grid;place-items:center;margin-top:-3px}.dsh .dsadd svg{width:14px;height:14px}
+/* карточка D */
+.dhd{background:var(--card,#fff);margin:-4px -16px 10px;padding:4px 16px 12px;border-bottom:1px solid var(--line)}
+.dtop{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);margin-bottom:8px;flex-wrap:wrap}
+.dpath{display:inline-flex;align-items:center;gap:4px;color:var(--mut);font-size:12.5px;flex-wrap:wrap;text-align:start}
+.dpath b{background:#e8f1fd;color:#174f97;border-radius:6px;padding:2px 8px;font-weight:700;unicode-bidi:plaintext}
+.dtt{display:flex;gap:10px;align-items:flex-start}.dtt .ttl{flex:1;background:var(--bg2);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px!important;font-size:17px!important;font-weight:700}
+.dtt .ttl:focus{border-color:#1f6fd1;outline:none}
+.dtt .ovck{margin-top:10px;width:26px;height:26px}.dtt.dn .ovck{background:#2e9d4f;border-color:#2e9d4f}
+.dchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;justify-content:flex-end}.dchips span{background:#e8f1fd;color:#174f97;font-weight:700;font-size:12.5px;border-radius:7px;padding:2px 9px;direction:rtl;unicode-bidi:plaintext}
+.dgr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dtl{background:var(--card,#fff);border-radius:12px;padding:9px 12px;box-shadow:0 1px 2px #0000000f;display:flex;flex-direction:column;gap:3px;min-width:0;border:1px solid var(--line)}
+.dtl.full{grid-column:1/-1}.dtl>span{font-size:12px;color:var(--mut)}
+.dtl input{border:0;outline:none;background:transparent;font-weight:700;font-size:15.5px;padding:2px 0;width:100%;color:var(--ink);unicode-bidi:plaintext;text-align:start}
+.dtl input::placeholder{color:#9aa3af;font-weight:600}
+.dtl.red{background:#fdecea;border-color:#f5c2bd}.dtl.red>span{color:#c62828}
+.dtl .seg{margin-top:4px}.dtl .seg button{font-size:12.5px;padding:5px 6px}
+.dtrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dtrow input[type=date]{flex:0 0 auto;width:auto}.dtrow .seg{flex:1;margin:0}
+.dmore{margin-top:12px;background:var(--card,#fff);border-radius:12px;border:1px solid var(--line);padding:0 12px}
+.dmore>summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:14px;color:var(--ink);list-style:none}
+.dmore>summary::before{content:'▸ ';color:var(--mut)}.dmore[open]>summary::before{content:'▾ '}
+.dmore[open]{padding-bottom:12px}
+.sheet[data-kind=task] .ft{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}
+.sheet[data-kind=task] .ft .btn{min-height:46px;border-radius:12px;font-weight:700}
+.btn.dcan{background:var(--card,#fff);color:var(--ink);border:1px solid var(--line)}.btn.dok{background:#2e9d4f!important;color:#fff!important}.btn.dsv{background:#e8f1fd!important;color:#174f97!important}
+.sheet[data-kind=task] .sh b{display:none}
+html.desk .sheet[data-kind=task]{inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,94vw);height:min(92vh,880px);border-radius:18px;border:0;box-shadow:0 20px 60px #0004}
+html.desk .sheet[data-kind=task] .sh{display:none}html.desk .sheet[data-kind=task] .grab{display:none}
+html.desk .sheet[data-kind=task] .dhd{margin-top:0;padding-top:14px}
+html.desk.ovtask .ov{background:#0b2f4055!important}
+.dtl input.opIn,.dtl #whoIn{background:transparent!important;border:0!important;padding:2px 0!important;height:auto!important;min-height:0!important;box-shadow:none!important}
+html[data-view=overview].desk .dadd{display:none!important}
+html.desk.dmodal .ov{background:#0b2f4059!important}
+/* схемы */
+#schv{position:fixed;inset:0;z-index:90;background:#e9edf2;display:none}#schv.on{display:block}#schv iframe{width:100%;height:100%;border:0;display:block}
+.sctb{display:flex;gap:8px;align-items:center;margin:2px 0 12px;flex-wrap:wrap}.sctb .ovadd{margin-inline-start:0}
+.scg{margin-bottom:16px}.scgh{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 8px;unicode-bidi:plaintext}
+.scl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.scc{background:var(--card,#fff);border-radius:14px;box-shadow:0 1px 3px #0000001a;padding:10px 12px;text-align:start;display:flex;flex-direction:column;gap:4px;border:1px solid transparent}
+.scc:hover{border-color:#1f6fd1}.scc svg.pv{width:100%;height:64px;background:var(--bg2);border-radius:9px}
+.scc b{font-size:15px;unicode-bidi:plaintext;text-align:start}.scc span{font-size:12px;color:var(--mut)}.scc em{font-style:normal;font-size:12px;font-weight:700;color:#c62828}
+.scc .pb2{height:4px;border-radius:2px;background:#e3e7ee;overflow:hidden}.scc .pb2 i{display:block;height:100%;background:#2e9d4f}
+@media (max-width:640px){.ovq{order:5;flex-basis:100%;max-width:none}html:not(.desk) .ovtb .ovadd{display:none}.ovch b{font-size:16px}.ovs{display:none}}
 </style>
 </head>
 <body>
@@ -763,15 +844,13 @@ html.desk [data-v=board][data-bz]::after{top:50%;transform:translateY(-50%);inse
   <div class="sub" id="subt"></div>
   <main id="main"></main>
   <button class="fab" id="fab" aria-label="Новая задача"><svg class="i"><use href="#i-plus"/></svg></button>
-  <div id="dleft"><div class="dbrand"><svg class="fmf" viewBox="0 0 64 52" style="--fcol:#e3aa60"><use href="#i-fmf"/></svg><b>Regeona Tasks<small id="dver"></small></b><i class="sdot" id="syncDot"></i></div><button class="dadd" data-act="qa"><svg class="i"><use href="#i-plus"/></svg>Новая задача</button>
+  <div id="dleft"><div class="dbrand"><svg class="fmf" viewBox="0 0 64 52" style="--fcol:#e3aa60"><use href="#i-fmf"/></svg><b>Regeona Tasks<small id="dver"></small></b><i class="sdot" id="syncDot"></i></div><button class="dadd" data-act="addMenu2" data-v=""><svg class="i"><use href="#i-plus"/></svg>Добавить</button>
   <nav id="nav">
-    <button data-v="board" class="on"><svg class="i"><use href="#i-layers"/></svg><span>Доска</span></button>
+    <button data-v="overview" class="on"><svg class="i"><use href="#i-home"/></svg><span>Обзор</span></button>
     <button data-v="tree"><svg class="i"><use href="#i-tree"/></svg><span>Дерево</span></button>
+    <button data-v="schemes"><svg class="i"><use href="#i-flow"/></svg><span>Схемы</span></button>
     <button data-v="cal"><svg class="i"><use href="#i-cal"/></svg><span>Календарь</span></button>
-    <button data-v="proc"><svg class="i"><use href="#i-flow"/></svg><span>Процесс</span></button>
-    <button data-v="notes"><svg class="i"><use href="#i-doc"/></svg><span>Заметки</span></button>
-    <button data-v="places"><svg class="i"><use href="#i-pin"/></svg><span>Места</span></button>
-    <button data-v="settings" class="dset"><svg class="i"><use href="#i-gear"/></svg><span>Настройки</span></button>
+    <button data-v="more" data-act="more"><svg class="i"><use href="#i-dots"/></svg><span>Ещё</span></button>
   </nav>
   <div id="dside"></div></div>
   <div class="ov" id="ov"></div>
@@ -1067,7 +1146,7 @@ function parse(s){
  take(/(^|\s)@(\S+)/,m=>{const p=places.find(n=>n.name.toLowerCase().startsWith(m[2].toLowerCase()));if(p)r.place=p.id});
  r.labels=[];let lm;while((lm=r.title.match(/(^|\s)\+([\p{L}\d_-]+)/u))){r.labels.push(lm[2].toLowerCase());r.title=r.title.replace(lm[0],' ')}
  r.title=r.title.replace(/\s+/g,' ').trim();return r}
-function qTarget(){if(S.view==='tree')return S.tdir&&S.tdir!=='inbox'?S.tdir:null;if(S.view==='folder'||S.view==='project')return S.proj;if(S.view==='board'&&S.bf&&S.bf!=='inbox'&&byId(nodes,S.bf))return S.bf;return null}
+function qTarget(){if(S.view==='overview')return S.ovF&&S.ovF!=='inbox'&&byId(nodes,S.ovF)?S.ovF:null;if(S.view==='tree')return S.tdir&&S.tdir!=='inbox'?S.tdir:null;if(S.view==='folder'||S.view==='project')return S.proj;if(S.view==='board'&&S.bf&&S.bf!=='inbox'&&byId(nodes,S.bf))return S.bf;return null}
 function quickAdd(){
  openSheet('Новая задача',`<div class="qrow"><input class="qi" id="qi" dir="rtl" lang="he" autocomplete="off">${D?`<button class="chip on" style="flex:none" data-act="lang" aria-label="Язык речи">${S.lang==='ru'?'RU':'עב'}</button><button class="mic${D.active()?' on':''}" id="mic" data-act="mic" aria-label="Голосовой ввод">${ic('mic')}</button>`:''}</div>
  <div class="live" id="live"></div>
@@ -1138,7 +1217,7 @@ function newNode(type,parent){
  openSheet(type==='folder'?(parent?'Новая подпапка':'Новая папка'):'Новая папка',`<div class="lbl" style="margin-top:0">Название</div><input class="f" id="nn" dir="auto">
  <div class="lbl">Где создать</div><select class="f" id="np"><option value="">— Верхний уровень —</option>${folders.map(f=>`<option value="${esc(f.id)}"${f.id===parent?' selected':''}>${esc(pathOf(f.id))}</option>`).join('')}</select>`,
  `<button class="btn g" data-act="close">Отмена</button><button class="btn" data-act="mkNode">Создать</button>`);}
-function remindSheet(){const R=S.rm,proj=(S.view==='project'||S.view==='folder')?byId(nodes,S.proj):null;
+function remindSheet(){const R=S.rm,proj=S.rmF!==undefined?(S.rmF&&byId(nodes,S.rmF)):(S.view==='project'||S.view==='folder')?byId(nodes,S.proj):(S.view==='overview'&&qTarget())?byId(nodes,qTarget()):null;
  openSheet('Напоминание',`<div class="lbl" style="margin-top:0">Текст</div><input class="qi" id="rt" dir="auto" value="${esc(R.text)}">
  ${proj?`<div class="hint">В «${esc(proj.name)}»</div>`:''}
  <div class="lbl">Когда напомнить</div><div class="seg"><button class="${R.mode==='time'?'on':''}" data-act="rmMode" data-v="time">${ic('clock')} По времени</button><button class="${R.mode==='place'?'on':''}" data-act="rmMode" data-v="place">${ic('pin')} По месту</button></div>
@@ -1433,7 +1512,7 @@ function endK(){if(klp){clearTimeout(klp.tm);klp=null}if(!kdrag)return;clearTime
  render()}
 document.addEventListener('click',e=>{if(swallow&&e.target.closest('.kc')){e.stopPropagation();e.preventDefault();swallow=false}},true);
 /* свайп между экранами: экран идёт за пальцем */
-const TABS=['board','tree','cal','proc','notes','places'];let scr=null;
+const TABS=['overview','tree','schemes','cal'];let scr=null;
 const mainEl=document.getElementById('main');
 function swStart(x,y,target){if(!TABS.includes(S.view)||$('#sheet').classList.contains('on')||$('#dlg').classList.contains('on')||target.closest('.kchips,.ktabs,.ktree,.fstruct,.vds,.map,input,textarea,select'))return;scr={x,y,t:Date.now(),lock:null,dx:0}}
 function swMove(x,y,e){if(!scr||kdrag||ldrag)return;const dx=x-scr.x,dy=y-scr.y;
@@ -1508,7 +1587,7 @@ const sortN=a=>a.slice().sort((x,y)=>(!!y.pin-!!x.pin)||(S.az?x.name.localeCompa
 const sortNotes=a=>a.slice().sort((x,y)=>(!!y.pin-!!x.pin)||(S.az?(x.title||'').localeCompare(y.title||'','ru'):(y.upd||0)-(x.upd||0)));
 function noteRow(nt,showFolder){const it=nt.items||[],f=nt.folder&&byId(nodes,nt.folder);
  const sub=it.length?(it.length>1?'ещё '+(it.length-1):''):'';
- return `<div class="node nrow${nt.pin?' pinned':''}" style="--d:0"><span class="chev"></span><button class="nb" data-act="openNote" data-n="${esc(nt.id)}"><span class="nic" style="color:var(--mut)">${ic(it.length?'checklist':'doc')}</span><span class="nm" dir="auto">${esc(nt.title||'Без названия')}${showFolder&&f?`<small class="sm">${esc(pathOf(f.id))}</small>`:''}</span>${nt.pin?`<span class="pinm">${ic('pinp')}</span>`:''}${nt.fav?`<span class="favs">${ic('star')}</span>`:''}<span class="cnt">${esc(sub)}</span></button><button class="x" data-act="noteMenu" data-v="${esc(nt.id)}" aria-label="Меню">${ic('dots')}</button></div>`}
+ return `<div class="node nrow${nt.pin?' pinned':''}" style="--d:0"><span class="chev"></span><button class="nb" data-act="openNote" data-n="${esc(nt.id)}"><span class="nic" style="color:var(--mut)">${ic(nt.scheme?'flow':it.length?'checklist':'doc')}</span><span class="nm" dir="auto">${esc(nt.title||'Без названия')}${showFolder&&f?`<small class="sm">${esc(pathOf(f.id))}</small>`:''}</span>${nt.pin?`<span class="pinm">${ic('pinp')}</span>`:''}${nt.fav?`<span class="favs">${ic('star')}</span>`:''}<span class="cnt">${esc(sub)}</span></button><button class="x" data-act="noteMenu" data-v="${esc(nt.id)}" aria-label="Меню">${ic('dots')}</button></div>`}
 function crumbs(id){const p=[];let c=byId(nodes,id);while(c&&c.parent){c=byId(nodes,c.parent);if(c)p.unshift(c)}
  return `<div class="crumbs"><button class="crumb" data-act="crumbHome" aria-label="Обзор">${ic('home')}</button>${p.map(x=>`<span class="csep">›</span><button class="crumb" data-act="gofolder" data-n="${esc(x.id)}">${nodeIcon(x)}<span dir="auto">${esc(x.name)}</span></button>`).join('')}</div>`}
 const lst=h=>h?`<div class="lst">${h}</div>`:'';
@@ -1847,7 +1926,7 @@ function act(a,el){
   case 'rmPW':S.rm.pw=v;remindSheet();break;
   case 'setPW':{const t=T();if(!t)break;t.pw=v;refresh();toast(v==='оба'?'Напомню, когда приедете и когда уедете':v==='выход'?'Напомню, когда уедете':'Напомню, когда приедете');break}
   case 'mkRemind':{const R=S.rm;if(!R.text.trim()){toast('Напишите, о чём напомнить');return}if(R.mode==='place'&&!R.place){toast('Выберите место');return}
-   tasks.push({id:nid(),title:R.text.trim(),proj:(S.view==='project'||S.view==='folder')?S.proj:(S.view==='tree'&&S.tdir&&S.tdir!=='inbox')?S.tdir:null,day:R.mode==='time'?R.day:null,time:R.mode==='time'?R.time:null,place:R.mode==='place'?R.place:null,pw:R.mode==='place'?(R.pw||'вход'):undefined,pri:4,remind:true});closeSheet();render();toast('Напоминание сохранено');break}
+   tasks.push({id:nid(),title:R.text.trim(),proj:S.rmF!==undefined?(S.rmF||null):S.view==='overview'?qTarget():(S.view==='project'||S.view==='folder')?S.proj:(S.view==='tree'&&S.tdir&&S.tdir!=='inbox')?S.tdir:null,day:R.mode==='time'?R.day:null,time:R.mode==='time'?R.time:null,place:R.mode==='place'?R.place:null,pw:R.mode==='place'?(R.pw||'вход'):undefined,pri:4,remind:true});closeSheet();render();toast('Напоминание сохранено');break}
   case 'mkNode':{const nm=$('#nn').value.trim();if(!nm){toast('Введите название');return}const type=S.mk,par=$('#np').value||null;
    nodes.push({id:nid(),parent:par,type,name:nm,open:true,color:type==='folder'?undefined:colors[nodes.length%colors.length]});if(par)byId(nodes,par).open=true;closeSheet();render();toast(type==='folder'?'Папка создана':'Проект создан');break}
   case 'soon':toast('Будет в следующей версии');break;
@@ -1872,10 +1951,10 @@ document.addEventListener('change',e=>{if(e.target.dataset.act==='rename'){const
 document.addEventListener('input',e=>{if(e.target.id==='geoR'){settings.geoR=+e.target.value;$('#geoRv').textContent=e.target.value+' м'}});
 document.addEventListener('change',e=>{if(e.target.id==='geoR'){settings.geoR=+e.target.value;persist();syncReminders();toast('Радиус: '+e.target.value+' м')}});
 document.addEventListener('input',e=>{if(e.target.classList.contains('notes')){const t=byId(tasks,$('#sheet').dataset.task);if(t)t.notes=e.target.value}});
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;if(b.dataset.v==='projects')nodes.forEach(n=>n.open=false);S.scope=null;if(S.view===b.dataset.v)render();go(b.dataset.v)});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.v||b.dataset.v==='more')return;if(b.dataset.v==='projects')nodes.forEach(n=>n.open=false);S.scope=null;if(S.view===b.dataset.v)render();go(b.dataset.v)});
 $('#back').addEventListener('click',back);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')back()});
-$('#fab').addEventListener('click',addMenu);
+$('#fab').addEventListener('click',e=>{if(['overview','schemes'].includes(S.view)){e.stopImmediatePropagation();act('addMenu2',{dataset:{v:qTarget()||''}})}else addMenu()});
 $('#ov').addEventListener('click',()=>act('close'));
 $('#srch').addEventListener('click',()=>go('search'));
 $('#gear').addEventListener('click',()=>go('settings'));
@@ -1943,7 +2022,7 @@ function copyText(txt){const ok=()=>toast('Скопировано');
 function bzSheet(){const m=bzMissing();openSheet('Bezeq: нет номера заказа',(m.length?`<div class="dwarn">⚠ ${plr(m.length,'карточка','карточки','карточек')}: есть номер Bezeq, нет номера заказа</div>`+m.map(t=>{const pf=t.proj&&byId(nodes,t.proj);return `<button class="row" data-act="open" data-id="${esc(t.id)}"><span class="k">${fmTile(t)}</span><span class="v" dir="auto">${esc(t.title)}<small class="sm" dir="auto">Bezeq ${esc(bzOf(t))}${pf?' · '+esc(pf.name):''}</small></span><span class="r">${ic('chev')}</span></button>`}).join(''):'<div class="hint">Все номера заказов Bezeq заполнены ✓</div>'),`<button class="btn g" data-act="bzPrint" data-v="">🖨 Печать всей инфраструктуры Bezeq</button>`);$('#sheet').dataset.kind='bz'}
 function bzBanner(list){const m=list.filter(bzNeed);if(!m.length)return '';
  return `<button class="bzban" data-act="bzList">${ic('flag')}<span><b>Bezeq: нет номера заказа — ${m.length}</b><small dir="auto">${m.slice(0,3).map(t=>esc(t.title)+' ('+esc(bzOf(t))+')').join(' · ')}${m.length>3?' …':''}</small></span>${ic('chev')}</button>`}
-function bzRem(out,now){const m=bzMissing();if(!m.length)return;const body=plr(m.length,'карточка','карточки','карточек')+': '+m.slice(0,3).map(t=>t.title+' ('+bzOf(t)+')').join(', ')+(m.length>3?'…':'');
+function bzRem(out,now){const m=bzAll();if(!m.length)return;const body=plr(m.length,'объект','объекта','объектов')+': '+m.slice(0,3).map(t=>t.title+' ('+t.bz+')').join(', ')+(m.length>3?'…':'');
  for(let d=0;d<3;d++)[9,13,17].forEach(h=>{const x=new Date();x.setDate(x.getDate()+d);x.setHours(h,0,0,0);if(x.getTime()>now)out.push({k:'t',id:'bzq:'+d+':'+h,title:'⚠ Нет номера заказа Bezeq',body,at:x.getTime()})})}
 
 /* ===== Excel (.xlsx) без библиотек: zip без сжатия ===== */
@@ -2099,7 +2178,7 @@ function fmRowTask(t){const pl=t.place&&byId(places,t.place),subs=tasks.filter(s
  if(!m.length)m.push(t.remind||t.place?'Напоминание':'Задача');
  return `<div class="fm task${t.done?' done':''}" data-act="open" data-id="${esc(t.id)}" data-sk="task:${esc(t.id)}">${fmTile(t)}<div class="fmt"><b dir="auto">${esc(t.title)}</b><span>${m.join(' · ')}</span></div><div class="fmr"><em>${t.day!=null?dmy(dOf(t.day)):''}</em></div></div>`}
 function fmRowNote(x){const it=x.items||[];
- return `<div class="fm fnote" data-act="openNote" data-n="${esc(x.id)}" data-sk="note:${esc(x.id)}"><span class="fdocw"><span class="fdoc2">${ic(it.length?'checklist':'doc')}</span></span><div class="fmt"><b dir="auto">${esc(x.title||'Без названия')}</b><span>${it.length?'Чек-лист · '+it.filter(i=>i.done).length+'/'+it.length:'Заметка'}</span></div><div class="fmr"><em>${x.upd?dmy(new Date(x.upd)):''}</em></div></div>`}
+ return `<div class="fm fnote" data-act="openNote" data-n="${esc(x.id)}" data-sk="note:${esc(x.id)}"><span class="fdocw"><span class="fdoc2">${ic(x.scheme?'flow':it.length?'checklist':'doc')}</span></span><div class="fmt"><b dir="auto">${esc(x.title||'Без названия')}</b><span>${x.scheme?'Схема':it.length?'Чек-лист · '+it.filter(i=>i.done).length+'/'+it.length:'Заметка'}</span></div><div class="fmr"><em>${x.upd?dmy(new Date(x.upd)):''}</em></div></div>`}
 V.tree=function(){const dir=S.tdir;if(dir&&dir!=='inbox'&&!byId(nodes,dir))S.tdir=null;
  const cur=S.tdir&&S.tdir!=='inbox'?byId(nodes,S.tdir):null,path=[];let c=cur;while(c){path.unshift(c);c=c.parent&&byId(nodes,c.parent)}
  const it=treeItems(S.tdir);const total=it.fol.length+it.open.length+it.done.length+it.nt.length;
@@ -2269,10 +2348,10 @@ const isDesk=()=>!!window.DESKTOP||innerWidth>=1000;
 function deskMode(){const on=isDesk();document.documentElement.classList.toggle('desk',on);return on}
 function deskSide(){const el=document.getElementById('dside');if(!el||!isDesk())return;if(S.view==='tree'&&S.tdir&&S.tdir!=='inbox'&&S.dsAuto!==S.tdir){S.dsAuto=S.tdir;let c=byId(nodes,S.tdir);while(c&&c.parent){S.topen['ds'+c.parent]=true;c=byId(nodes,c.parent)}}
  const open=t=>t.filter(x=>!x.done).length;
- const row=(n,d)=>{const k=kids(n.id).filter(x=>x.type==='folder'),op=k.length&&S.topen['ds'+n.id],a=deepTasks(n.id),on=S.view==='tree'&&S.tdir===n.id;
+ const row=(n,d)=>{const k=kids(n.id).filter(x=>x.type==='folder'),op=k.length&&S.topen['ds'+n.id],a=deepTasks(n.id),on=(S.view==='tree'&&S.tdir===n.id)||(S.view==='overview'&&S.ovF===n.id);
   return `<div class="dsr${on?' on':''}" style="--d:${d}" data-act="dsGo" data-v="${esc(n.id)}" data-folder="${esc(n.id)}">${k.length?`<span class="dsc${op?' o':''}" data-act="dsTog" data-v="${esc(n.id)}">${ic('chev')}</span>`:'<span class="dsc"></span>'}${fmFolder(n,'xs')}<span class="dsn" dir="auto">${esc(n.name)||'Без названия'}</span>${a.length?`<em>${open(a)||'✓'}</em>`:''}</div>`+(op?sortN(k).map(c=>row(c,d+1)).join(''):'')};
  const inb=tasks.filter(t=>!t.parent&&!t.proj);
- el.innerHTML=`<div class="dsh">Папки</div><div class="dsr${S.view==='tree'&&S.tdir==='inbox'?' on':''}" style="--d:0" data-act="dsGo" data-v="inbox" data-inbox="1"><span class="dsc"></span><span class="fmfw xs">${ic('inbox')}</span><span class="dsn">Входящие</span>${open(inb)?`<em>${open(inb)}</em>`:''}</div>`+sortN(nodes.filter(n=>!n.parent&&n.type==='folder')).map(n=>row(n,0)).join('')}
+ el.innerHTML=`<div class="dsh">Папки<button class="dsadd" data-act="mkSheet" data-v="folder:" title="Новая папка">${ic('plus')}</button></div><div class="dsr${S.view==='overview'&&!S.ovF?' on':''}" style="--d:0" data-act="ovAll"><span class="dsc"></span><span class="fmfw xs">${ic('home')}</span><span class="dsn">Все работы</span>${tasks.filter(t=>!t.parent&&!t.done).length?`<em>${tasks.filter(t=>!t.parent&&!t.done).length}</em>`:''}</div><div class="dsr${(S.view==='tree'&&S.tdir==='inbox')||(S.view==='overview'&&S.ovF==='inbox')?' on':''}" style="--d:0" data-act="dsGo" data-v="inbox" data-inbox="1"><span class="dsc"></span><span class="fmfw xs">${ic('inbox')}</span><span class="dsn">Входящие</span>${open(inb)?`<em>${open(inb)}</em>`:''}</div>`+sortN(nodes.filter(n=>!n.parent&&n.type==='folder')).map(n=>row(n,0)).join('')}
 addEventListener('resize',()=>{const was=document.documentElement.classList.contains('desk');if(deskMode()!==was)render()});
 document.addEventListener('dblclick',e=>{const el=document.elementFromPoint(e.clientX,e.clientY),r=el&&el.closest&&el.closest('#dside .dsr[data-v]');if(!r||r.dataset.v==='inbox')return;const id=r.dataset.v;if(!kids(id).some(x=>x.type==='folder'))return;e.preventDefault();S.topen['ds'+id]=!S.topen['ds'+id];S.dsHold=id;deskSide()});
 document.addEventListener('keydown',e=>{if(!isDesk())return;const tag=(e.target.tagName||'');const typing=tag==='INPUT'||tag==='TEXTAREA'||e.target.isContentEditable;
@@ -2510,15 +2589,15 @@ function stepMake(k){const lo=k==='cabinetL';if(lo)k='cabinet';const s=STEPS.fin
  render();detail(t.id);toast('Шаг добавлен — заполните данные')}
 setTimeout(()=>{},0);
 
-const __render=render;render=function(){deskMode();__render();persist();selPaint();try{const n=bzMissing().length;document.querySelectorAll('[data-v=board]').forEach(b=>{if(n)b.dataset.bz=n;else delete b.dataset.bz})}catch(e){}try{deskSide()}catch(e){}if(S.view==='proc')requestAnimationFrame(()=>{try{procArrows()}catch(e){}});if(S.view==='places')setTimeout(initPlacesMap,30)};
+const __render=render;render=function(){deskMode();__render();persist();selPaint();try{const n=bzAll().length;document.querySelectorAll('[data-v=overview]').forEach(b=>{if(n)b.dataset.bz=n;else delete b.dataset.bz})}catch(e){}try{deskSide()}catch(e){}try{navHi()}catch(e){}if(S.view==='overview')try{initOverview()}catch(e){}if(S.view==='proc')requestAnimationFrame(()=>{try{procArrows()}catch(e){}});if(S.view==='places')setTimeout(initPlacesMap,30)};
 document.addEventListener('input',()=>persist(),true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persistNow()});
 window.__flush=()=>persistNow();
 window.__resume=()=>{try{syncSoon(200)}catch(e){}const n=new Date();n.setHours(0,0,0,0);if(n.getTime()!==today.getTime()){persistNow();location.reload();return}if(S.view==='settings')render();syncReminders()};
-window.__openTask=id=>{if(String(id).startsWith('bzq')){if(S.view!=='board')go('board');setTimeout(bzSheet,200);return}if(byId(tasks,id)){if(S.view!=='board')go('board');detail(id)}};
+window.__openTask=id=>{if(String(id).startsWith('bzq')){if(S.view!=='overview')go('overview');setTimeout(bzSheet,200);return}if(byId(tasks,id)){if(S.view!=='overview')go('overview');detail(id)}};
 window.__openNode=id=>{const n=byId(nodes,id);if(n)go('folder',id)};
 window.__openQuick=()=>{closeSheetCore();S.qDay=undefined;S.qProj=null;quickAdd()};
-window.appBack=()=>{if(S.sel){selExit();return true}if($('#viewer').classList.contains('on')||$('#dlg').classList.contains('on')||$('#sheet').classList.contains('on')||S.hist.length){back();return true}if(S.view!=='board'){go('board');S.hist.length=0;$('#back').hidden=true;return true}return false};
+window.appBack=()=>{if(SCH){const fr=document.querySelector('#schv iframe');try{fr.contentWindow.postMessage({rtScheme:1,type:'saveClose'},'*')}catch(e){schClose()}return true}if(document.querySelector('.popm')){closePop();return true}if(S.sel){selExit();return true}if($('#viewer').classList.contains('on')||$('#dlg').classList.contains('on')||$('#sheet').classList.contains('on')||S.hist.length){back();return true}if(S.view!=='overview'){go('overview');S.hist.length=0;$('#back').hidden=true;return true}return false};
 window.toastApp=m=>toast(m);
 /* речь: распознавание Google через приложение */
 if(APP){const AD={_l:false,_f:[],_s:[],active(){return this._l},start(o){this._l=true;this._s.forEach(h=>h({state:'listening'}));try{Android.startSpeech(o&&o.language==='he'?'he-IL':'ru-RU')}catch(e){}return Promise.resolve()},stop(){return Promise.resolve()},onPartial(){return()=>{}},onFinal(h){this._f.push(h);return()=>{}},onState(h){this._s.push(h);return()=>{}}};
@@ -2551,6 +2630,161 @@ function geoDiag(){let g={count:0,log:[]};try{g=JSON.parse(Android.geoStatus())}
  return `<div class="lbl">Напоминания по месту — проверка</div><div class="sybox"><div class="syst"><i class="sdot ${want&&g.count<want?'err':g.count?'ok':''}"></i><div><b>Включено мест в Android: ${g.count} из ${want}</b><small>Радиус по умолчанию ${+settings.geoR||150} м</small></div></div>
  ${noLL.length?`<div class="dwarn">Без координат места: ${noLL.map(t=>'«'+esc(t.title)+'» → '+esc(byId(places,t.place).name)).join(', ')}. Откройте место и нажмите «Я здесь» или поставьте точку на карте.</div>`:''}${lost.length?`<div class="dwarn">Место удалено у задач: ${lost.map(t=>'«<bdi>'+esc(t.title)+'</bdi>»').join(', ')}</div>`:''}${!withPl.length?'<div class="hint">Нет ни одной задачи с местом.</div>':dn&&!want&&!noLL.length&&!lost.length?`<div class="hint">Задачи с местом уже выполнены (${dn}) — выполненные не напоминают.</div>`:''}${(g.log||[]).slice(0,8).map(x=>`<div class="glog"><span>${tm(x)}</span>${esc(x.m)}</div>`).join('')||'<div class="hint">Журнал пуст.</div>'}
  <button class="btn g" data-act="geoResync" style="margin-top:10px;width:100%">Перезапустить места</button></div>`}
+
+/* ===== v1.0.28: Обзор (C), карточка задачи (D), схемы на холсте ===== */
+const CITY=/Город|עיר/i,MTR=/מתחם/,ADR=/Адрес|כתובת/i;
+const fGet=(t,re)=>{const f=(t.fields||[]).find(x=>re.test(String(x.n||'')));return f?String(f.v??'').trim():''};
+function fSet(t,re,name,v){v=String(v??'').trim();t.fields=t.fields||[];const f=t.fields.find(x=>re.test(String(x.n||'')));if(f){if(v)f.v=v;else t.fields.splice(t.fields.indexOf(f),1)}else if(v)t.fields.push({n:name,t:'text',v})}
+const cityList=()=>[...new Set(tasks.map(t=>fGet(t,CITY)).concat(notes.filter(n=>n.scheme).map(n=>String(n.scheme.city||'').trim())).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
+const schemes=()=>notes.filter(n=>n.scheme);
+const TYHE={manhole:'גוב',pole:'עמוד',pillar:'פילר',cabinet:'ארון',closure:'קלוזר',building:'בניין'};
+const pathArr=id=>{const p=[];let c=id&&byId(nodes,id);while(c){p.unshift(c.name);c=c.parent&&byId(nodes,c.parent)}return p};
+function pathHtml(id){const p=pathArr(id);if(!p.length)return '📥 <b>Входящие</b>';return '📁 '+p.slice(0,-1).map(x=>`<bdi>${esc(x)}</bdi> ›`).join(' ')+` <b dir="auto">${esc(p[p.length-1])}</b>`}
+S.view='overview';S.ovSt=lsGet('rt-ovst','open');S.ovCity=lsGet('rt-ovcity','');S.ovF=null;S.ovMore={};
+
+/* --- всплывающее меню --- */
+function closePop(){document.querySelectorAll('.popm').forEach(x=>x.remove())}
+function popMenu(anchor,html){closePop();const m=document.createElement('div');m.className='popm';m.innerHTML=html;$('#app').appendChild(m);const r=anchor.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
+ let x=Math.min(r.right-w,innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);m.style.left=Math.max(8,x)+'px';m.style.top=y+'px'}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&!e.target.closest('.popm,[data-act=addMenu2]'))closePop()},true);
+addEventListener('resize',closePop);
+function addItems(f){const where=f&&byId(nodes,f)?'в «'+pathArr(f).join(' › ')+'»':'во Входящие';const v=f||'';
+ return `<div class="mh2" dir="auto">${esc(where)}</div>`+mi('ovNewTask','check','Задача',v)+mi('rmIn','bell','Напоминание',v)+mi('newScheme','flow','Схема',v)+'<hr>'+mi('mkSheet','folder',f?'Подпапка':'Папка','folder:'+v)}
+
+/* --- общий список Bezeq без номера заказа (карточки + точки на схемах) --- */
+function bzSchemePts(folder){const out=[];schemes().forEach(n=>{if(folder&&n.folder!==folder)return;(n.scheme.N||[]).forEach(p=>{if(String(p.bz||'').trim())out.push({n,p})})});return out}
+function bzAll(){return bzMissing().map(t=>({k:'t',id:t.id,title:t.title,bz:bzOf(t),where:(t.proj&&byId(nodes,t.proj)||{}).name||''}))
+ .concat(bzSchemePts().filter(x=>!String(x.p.bzq||'').trim()).map(x=>({k:'s',id:x.n.id,title:(TYHE[x.p.k]||'')+' '+String(x.p.bz).trim(),bz:String(x.p.bz).trim(),where:'схема «'+(x.n.title||'Схема')+'»'})))}
+bzSheet=function(){const m=bzAll();openSheet('Bezeq: нет номера заказа',(m.length?`<div class="dwarn">⚠ ${plr(m.length,'объект','объекта','объектов')}: есть номер Bezeq, нет номера заказа</div>`+m.map(x=>`<button class="row" data-act="${x.k==='t'?'open':'openSch'}" ${x.k==='t'?`data-id="${esc(x.id)}"`:`data-v="${esc(x.id)}"`}><span class="k" style="color:#0057b8">${ic(x.k==='t'?'check':'flow')}</span><span class="v" dir="auto">${esc(x.title)}<small class="sm" dir="auto">Bezeq ${esc(x.bz)}${x.where?' · '+esc(x.where):''}</small></span><span class="r">${ic('chev')}</span></button>`).join(''):'<div class="hint">Все номера заказов Bezeq заполнены ✓</div>'),`<button class="btn g" data-act="bzPrint" data-v="">🖨 Печать всей инфраструктуры Bezeq</button>`);$('#sheet').dataset.kind='bz'};
+const _bzRows=bzRows;bzRows=function(list){const f=list===tasks?null:(S.bzP||null);return _bzRows(list).concat(bzSchemePts(f).map(({n,p})=>{const F=n.folder&&byId(nodes,n.folder);return{t:null,type:TYHE[p.k]||'',title:n.title||'',bz:String(p.bz).trim(),hot:String(p.hot||'').trim(),addr:p.addr||'',mt:p.mt||'',bzq:String(p.bzq||'').trim(),proc:F?noIso(F.name):''}}))};
+
+/* --- Обзор: карточки по מתחמים --- */
+const OVST=[['all','Все'],['open','Открыто'],['today','Сегодня'],['over','Просрочено'],['wait','В ожидании'],['done','Выполнено']];
+const ovTest={all:()=>true,open:x=>!x.done,today:x=>!x.done&&x.day===0,over:x=>!x.done&&x.day!=null&&x.day<0,wait:x=>!x.done&&x.st==='wait',done:x=>!!x.done};
+function ovIn(pid){if(!S.ovF)return true;if(S.ovF==='inbox')return !pid;if(!byId(nodes,S.ovF)){S.ovF=null;return true}return pid===S.ovF||descOf(S.ovF).includes(pid)}
+function schMeta(n){const d=n.scheme||{},N=d.N||[],E=d.E||[],cnt={};N.forEach(p=>{if(p.mt)cnt[p.mt]=(cnt[p.mt]||0)+1});
+ const total=N.length+E.length,dn=E.filter(e=>e.done).length+N.filter(p=>p.k==='cabinet'?(p.launch):p.done).length;
+ return{mt:Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'',total,dn,bz:N.filter(p=>String(p.bz||'').trim()&&!String(p.bzq||'').trim()).length,N,E}}
+function ovItems(){const city=S.ovCity;const out=tasks.filter(t=>!t.parent&&ovIn(t.proj)&&(!city||fGet(t,CITY)===city)).map(t=>({t,done:!!t.done,day:t.day,st:t.st,mt:fGet(t,MTR),rm:!!(t.remind||(t.place&&!t.proj))}));
+ schemes().filter(n=>ovIn(n.folder)&&(!city||String(n.scheme.city||'').trim()===city)).forEach(n=>{const m=schMeta(n);out.push({s:n,m,done:m.total>0&&m.dn===m.total,day:null,st:'',mt:m.mt})});return out}
+function ovRow(x){if(x.s){const n=x.s,m=x.m;return `<div class="ovr${x.done?' dn':''}"><span class="ovck">${x.done?ic('check'):''}</span><span class="ovi k-fl">${ic('flow')}</span><button class="ovt" data-act="openSch" data-v="${esc(n.id)}"><bdi>${esc(n.title||'Схема')}</bdi>${m.bz?'<em class="ovw">⚠</em>':''}</button><span class="ovd">${m.dn}/${m.total}</span><span class="ovs${x.done?' s-done':''}">Схема</span></div>`}
+ const t=x.t,k=t.remind||t.place?'rm':t.step?'fl':'',dd=t.day==null?'':dayLbl(t.day)+(t.time?' '+t.time:''),dc=!t.done&&t.day!=null&&t.day<0?'d-over':!t.done&&t.day===0?'d-today':'';
+ const st=t.done?['done','Готово']:t.st==='work'?['work','В работе']:t.st==='wait'?['wait','В ожидании']:['','Новая'];
+ return `<div class="ovr${t.done?' dn':''}" data-id="${esc(t.id)}"><button class="ovck" data-act="toggle" aria-label="Выполнено">${t.done?ic('check'):''}</button><span class="ovi${k?' k-'+k:''}">${ic(k==='rm'?'bell':k==='fl'?'flow':'check')}</span><button class="ovt" data-act="open"><bdi>${esc(t.title||'Без названия')}</bdi>${bzNeed(t)?'<em class="ovw">⚠</em>':''}</button><span class="ovd ${dc}">${esc(dd)}</span><span class="ovs${st[0]?' s-'+st[0]:''}">${st[1]}</span></div>`}
+V.overview=function(){const F=S.ovF&&S.ovF!=='inbox'&&byId(nodes,S.ovF);setHead(S.ovF==='inbox'?'Входящие':F?F.name:'Все работы','Обзор');
+ const all=ovItems(),test=ovTest[S.ovSt]||ovTest.open,cities=cityList();if(S.ovCity&&!cities.includes(S.ovCity))cities.push(S.ovCity);
+ const groups=new Map();all.forEach(x=>{const k=x.mt?'m:'+x.mt:x.s?'s':x.rm?'r':'x';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});
+ const ord=k=>k[0]==='m'?0:k==='s'?1:k==='x'?2:3,num=k=>parseFloat(k.slice(2))||0;
+ const keys=[...groups.keys()].sort((a,b)=>ord(a)-ord(b)||(num(a)-num(b))||a.localeCompare(b,'he'));
+ const ttl=k=>k[0]==='m'?'מתחם '+k.slice(2):k==='s'?'Схемы':k==='r'?'Напоминания':'Без מתחם';
+ const sortX=a=>a.slice().sort((p,q)=>(p.done-q.done)||((p.day??999)-(q.day??999))||String(p.t&&p.t.time||'99').localeCompare(String(q.t&&q.t.time||'99')));
+ const cards=keys.map(k=>{const g=groups.get(k),rows=sortX(g.filter(test));if(!rows.length)return '';const dn=g.filter(x=>x.done).length,wk=g.filter(x=>!x.done&&x.st==='work').length,ov=g.filter(x=>ovTest.over(x)).length,bz=g.reduce((s,x)=>s+(x.s?x.m.bz:bzNeed(x.t)?1:0),0),n=g.length,pc=v=>(v/n*100).toFixed(1)+'%';
+  const lim=S.ovMore[k]?999:8;
+  return `<section class="ovc"><div class="ovch"><b dir="auto">${esc(ttl(k))}</b><span>${dn} из ${n}</span></div><div class="ovbar"><i style="width:${pc(dn)};background:#2e9d4f"></i><i style="width:${pc(wk)};background:#1f6fd1"></i><i style="width:${pc(ov)};background:#e08a00"></i></div>${ov||bz?`<div class="ovbd">${ov?`<span class="b-over">просрочено ${ov}</span>`:''}${bz?`<span class="b-bz">Bezeq без заказа ${bz}</span>`:''}</div>`:''}${rows.slice(0,lim).map(ovRow).join('')}${rows.length>lim?`<button class="ovmore" data-act="ovMore" data-v="${esc(k)}">Показать ещё ${rows.length-lim}</button>`:''}</section>`}).join('');
+ const bzN=bzAll().length;
+ return `<div class="ovtb"><label class="ovcity"><span>Город</span><select id="ovCity"><option value="">Все города</option>${cities.map(c=>`<option value="${esc(c)}"${c===S.ovCity?' selected':''}>${esc(c)}</option>`).join('')}</select></label><div class="ovq">${ic('plus')}<input id="ovQ" dir="rtl" lang="he" autocomplete="off" placeholder="быстро: השחלת סיב F72 מגוב 4512 לארון 111-1"></div>${bzN?`<button class="ovbz" data-act="bzList">⚠ Bezeq без заказа: ${bzN}</button>`:''}<button class="ovadd" data-act="addMenu2" data-v="${esc(F?F.id:'')}">${ic('plus')}Добавить ▾</button></div>
+ <div class="ovst">${OVST.map(([k,l])=>`<button class="c-${k}${S.ovSt===k?' on':''}" data-act="ovSt" data-v="${k}">${l}<b>${all.filter(ovTest[k]).length}</b></button>`).join('')}</div>
+ <div class="ovg">${cards||`<div class="ovempty">${all.length?'В этом фильтре пусто.':'Пока нет задач.'}<br>Нажмите «Добавить», чтобы создать задачу, напоминание или схему.</div>`}</div>`};
+function initOverview(){const c=$('#ovCity');if(c)c.onchange=()=>{S.ovCity=c.value;lsSet('rt-ovcity',S.ovCity);render()};
+ const q=$('#ovQ');if(q)q.onkeydown=e=>{if(e.key!=='Enter'||!q.value.trim())return;S.qdraft=q.value.trim();S.qDay=undefined;S.qProj=S.ovF&&S.ovF!=='inbox'?S.ovF:null;quickAdd();act('addTask')}}
+
+/* --- Схемы --- */
+function schPreview(d){const N=d.N||[],E=d.E||[];if(!N.length)return '<svg class="pv" viewBox="0 0 160 64"><text x="80" y="37" text-anchor="middle" font-size="11" fill="#9aa3af">пусто</text></svg>';
+ const xs=N.map(n=>n.x),ys=N.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),s=Math.min(140/Math.max(1,x1-x0),44/Math.max(1,y1-y0),1),P=n=>[10+(n.x-x0)*s+(140-(x1-x0)*s)/2,10+(n.y-y0)*s+(44-(y1-y0)*s)/2],C={hot:'#e2231a',bz:'#0057b8'};
+ return `<svg class="pv" viewBox="0 0 160 64">${E.map(e=>{const a=N.find(n=>n.id===e.a),b=N.find(n=>n.id===e.b);if(!a||!b)return '';const[p,q]=[P(a),P(b)];return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${e.done?'#2e9d4f':'#37474f'}" stroke-width="2" ${e.air?'stroke-dasharray="4 3"':''}/>`}).join('')}${N.map(n=>{const p=P(n);return `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#fff" stroke="${C[n.own]||'#37474f'}" stroke-width="2.4"/>`}).join('')}</svg>`}
+V.schemes=function(){const L=schemes();setHead('Схемы',L.length?plr(L.length,'схема','схемы','схем'):'');const by=new Map();L.forEach(n=>{const k=n.folder&&byId(nodes,n.folder)?n.folder:'';if(!by.has(k))by.set(k,[]);by.get(k).push(n)});
+ const f=qTarget();const ks=[...by.keys()].sort((a,b)=>pathArr(a).join('/').localeCompare(pathArr(b).join('/'),'ru'));
+ return `<div class="sctb"><button class="ovadd" data-act="newScheme" data-v="${esc(f||'')}">${ic('plus')}Новая схема</button>${procs().length?`<button class="link" data-act="goV" data-v="proc">${ic('flow')} Процессы (прежний вид)</button>`:''}</div>`+
+ (ks.length?ks.map(k=>`<div class="scg"><div class="scgh">${k?pathHtml(k):'📥 Без папки'}</div><div class="scl">${by.get(k).sort((a,b)=>(b.upd||0)-(a.upd||0)).map(n=>{const m=schMeta(n);return `<button class="scc" data-act="openSch" data-v="${esc(n.id)}">${schPreview(n.scheme)}<b dir="auto">${esc(n.title||'Схема')}</b><span>${n.scheme.city?esc(n.scheme.city)+' · ':''}${m.N.length} точек · ${m.E.length} кабелей · выполнено ${m.dn}/${m.total}${n.upd?' · '+dmy(new Date(n.upd)):''}</span>${m.bz?`<em>⚠ Bezeq без заказа: ${m.bz}</em>`:''}<span class="pb2"><i style="width:${m.total?Math.round(m.dn/m.total*100):0}%"></i></span></button>`}).join('')}</div></div>`).join('')
+ :`<div class="ovempty">Схем пока нет.<br>Нажмите «Новая схема» — откроется холст: перетаскивайте значки или нарисуйте схему по тексту на иврите.</div>`)};
+let SCH=null;
+function newScheme(folder){const id=nid();notes.unshift({id,title:'',body:'',items:[],folder:folder||null,upd:Date.now(),scheme:{v:1,N:[],E:[],seq:1,MAN:[],T:{},title:'',city:S.view==='overview'?(S.ovCity||''):'',desc:''}});openScheme(id,true)}
+function openScheme(id,isNew){const n=byId(notes,id);if(!n||!n.scheme)return;closePop();if($('#sheet').classList.contains('on'))closeSheetCore();SCH={id,isNew:!!isNew,saved:false};
+ let ov=$('#schv');if(!ov){ov=document.createElement('div');ov.id='schv';$('#app').appendChild(ov)}ov.innerHTML='<iframe src="scheme.html" title="Схема"></iframe>';ov.classList.add('on')}
+function schAuto(d){const c=(d.N||[]).find(n=>n.k==='cabinet');if(c)return 'ארון '+(c.bz||c.hot||c.no||'');return (d.desc||'').slice(0,40)}
+function schClose(){const ov=$('#schv');if(ov){ov.classList.remove('on');ov.innerHTML=''}SCH=null;render()}
+function schDrop(){const n=byId(notes,SCH.id);if(n)notes.splice(notes.indexOf(n),1)}
+addEventListener('message',e=>{const m=e.data;if(!m||!m.rtScheme||!SCH)return;const fr=document.querySelector('#schv iframe');if(!fr||e.source!==fr.contentWindow)return;const n=byId(notes,SCH.id);
+ if(m.type==='ready'){fr.contentWindow.postMessage({rtScheme:1,type:'load',data:n?n.scheme:{},isNew:SCH.isNew,path:pathArr(n&&n.folder),cities:cityList()},'*');return}
+ if(m.type==='save'&&n){const d=m.data||{};if(m.close&&SCH.isNew&&!SCH.saved&&!(d.N||[]).length&&!d.title){schDrop();schClose();return}
+  n.scheme=d;n.title=d.title||schAuto(d)||'Схема';n.upd=Date.now();SCH.saved=true;persistNow();if(m.close){const nw=SCH.isNew;schClose();toast(nw?'Схема создана':'Схема сохранена')}return}
+ if(m.type==='cancel'){if(SCH.isNew&&!SCH.saved)schDrop();schClose()}});
+
+/* --- Карточка задачи D --- */
+const _closeCore=closeSheetCore;closeSheetCore=function(){const sh=$('#sheet');if(S.dnew){const t=byId(tasks,S.dnew);if(t&&!String(t.title||'').trim()&&sh.dataset.kind!=='pick'){tasks.splice(tasks.indexOf(t),1);for(let i=tasks.length-1;i>=0;i--)if(tasks[i].parent===S.dnew)tasks.splice(i,1);S.dnew=null;setTimeout(render,0)}else if(sh.dataset.kind==='task')S.dnew=null}if(sh.dataset.kind==='task')S.dsnap=null;document.documentElement.classList.remove('dmodal');return _closeCore()};
+function dFlushTitle(t){const ta=$('#ttl');if(ta&&ta.value.trim())t.title=ta.value.trim();return String(t.title||'').trim()}
+function dChips(t){let w=null;try{w=workParse(t.title)}catch(e){}const c=[];if(w)w.nodes.forEach(n=>{const id=n.hotNo||n.bzNo||n.id;if(id)c.push((n.word||'')+' '+id)});if(bzOf(t))c.push('Bezeq '+bzOf(t));if(hotOf(t))c.push('HOT '+hotOf(t));
+ return c.length?`<div class="dchips">${[...new Set(c)].slice(0,6).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
+detail=function(id){const t=byId(tasks,id);if(!t)return;const isNew=S.dnew===id;if(!S.dsnap||S.dsnap.id!==id)S.dsnap={id,t:JSON.stringify(t),subs:JSON.stringify(tasks.filter(s=>s.parent===id))};
+ const subs=tasks.filter(s=>s.parent===id),pl=t.place&&byId(places,t.place),cities=cityList(),names=whoNames();
+ const dayBtn=(v,l)=>`<button class="${t.day===v?'on':''}" data-act="setDay" data-v="${v}">${l}</button>`,inp=(re,name,ph,list)=>`<input class="dfIn" data-f="${esc(name)}" dir="auto" ${list?`list="${list}"`:''} placeholder="${ph}" value="${esc(fGet(t,re))}" autocomplete="off">`;
+ const tiles=`<div class="dgr">
+ <div class="dtl"><span>🏙 Город</span>${inp(CITY,'Город','выбрать','dlCity')}<datalist id="dlCity">${cities.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+ <div class="dtl"><span dir="rtl">מתחם</span>${inp(MTR,'מתחם','номер')}</div>
+ <div class="dtl full"><span>📍 Адрес</span>${inp(ADR,'Адрес','нажмите, чтобы добавить')}</div>
+ <div class="dtl full"><span>📅 Срок${t.day!=null?' · <b style="color:var(--ink)">'+esc(dayLbl(t.day))+'</b>':''}</span><div class="dtrow"><input type="date" class="dDate" value="${t.day!=null?ymdD(dOf(t.day)):''}"><div class="seg">${dayBtn(0,'Сегодня')}${dayBtn(1,'Завтра')}${dayBtn(7,'+7 дней')}<button class="${t.day==null?'on':''}" data-act="setDay" data-v="">Без даты</button></div></div></div>
+ <div class="dtl full"><span>👷 Исполнитель · <bdi dir="rtl">קבלן</bdi></span><input id="whoIn" dir="auto" list="whoL" placeholder="нажмите, чтобы добавить" value="${esc(t.who||'')}" autocomplete="off"><datalist id="whoL">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+ <div class="dtl"><span>🔵 Bezeq</span><input class="opIn" data-k="bzNo" dir="ltr" placeholder="номер Bezeq" value="${esc(t.bzNo||'')}" autocomplete="off"></div>
+ <div class="dtl"><span>🔴 HOT</span><input class="opIn" data-k="hotNo" dir="ltr" placeholder="номер HOT" value="${esc(t.hotNo||'')}" autocomplete="off"></div>
+ <div class="dtl full dbzq${bzNeed(t)?' red':''}"${bzOf(t)?'':' hidden'}><span>${bzNeed(t)?'⚠ ':''}Заказ Bezeq</span><input class="opIn bzqIn" data-k="bzq" dir="ltr" placeholder="нужен номер заказа" value="${esc(t.bzq||'')}" autocomplete="off"></div>
+ <div class="dtl full"><span>Статус</span><div class="seg">${[['','Новая'],['work','В работе'],['wait','В ожидании']].map(([k,l])=>`<button class="${(t.st||'')===k?'on':''}" data-act="setSt" data-v="${k}">${l}</button>`).join('')}</div></div></div>`;
+ const more=`<details class="dmore"${S.dmore?' open':''}><summary>Ещё: заметки, напоминания, подзадачи, метки, фото</summary>
+ <div class="lbl">Заметки</div><textarea class="notes" dir="auto">${esc(t.notes||'')}</textarea>
+ <div class="lbl">Напоминания</div>
+ <button class="row" data-act="pickTime" data-v="${esc(id)}"><span class="k">${ic('bell')}</span><span class="v">${t.time?'В '+esc(t.time):'По времени'}</span><span class="r">${t.time?((t.before??settings.remindBefore)?'за '+(t.before??settings.remindBefore)+' мин':'в срок'):'добавить'}</span></button>
+ <button class="row" data-act="pickPlace" data-v="${esc(id)}"><span class="k">${ic('pin')}</span><span class="v">${pl?esc(pl.name):'По месту (GPS)'}</span><span class="r">${pl?geoR(pl)+' м':'добавить'}</span></button>${pl?navBtns(pl):''}
+ <button class="row" data-act="pickRep" data-v="${esc(id)}"><span class="k">${ic('rep')}</span><span class="v">${esc(t.repeat||'Не повторять')}</span><span class="r">${ic('chev')}</span></button>
+ ${depsHtml(t)}${fieldsHtml(t)}
+ <div class="lbl">Подзадачи ${subs.length?subs.filter(s=>s.done).length+'/'+subs.length:''}</div>${subs.map(s=>taskRow(s,{noProj:1})).join('')}
+ <div style="display:flex;gap:8px;margin-top:8px"><input class="f" id="subIn" dir="auto"><button class="btn" style="flex:none;width:44px" data-act="addSub" data-v="${esc(id)}">${ic('plus')}</button></div>
+ <div class="lbl">Метки</div><div class="chips">${allLabels().map(l=>`<button class="chip${(t.labels||[]).includes(l)?' on':''}" data-act="togLabel" data-v="${esc(l)}">${ic('tag')}${esc(l)}</button>`).join('')}</div><input class="f" id="lblIn" dir="auto" enterkeyhint="done" placeholder="новая метка" style="margin-top:6px">
+ <div class="lbl">Фото ${(t.photos||[]).length||''}</div><div class="ph">${(t.photos||[]).map((p,i)=>`<div class="pt" data-act="viewPh" data-v="${i}" style="background-image:url('${esc(p.url)}')"><span class="x2" data-act="delPh" data-v="${i}" aria-label="Удалить фото">×</span></div>`).join('')}<label class="pt add">${ic('camera')}<span>Добавить</span><input type="file" accept="image/*" multiple id="phIn" hidden></label></div>
+ <div class="lbl">Ещё</div>
+ ${t.day!=null?`<a class="row" href="${esc(gcalUrl(t))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span class="k">${ic('cal')}</span><span class="v">В Google Календарь</span><span class="r">${ic('ext')}</span></a>`:''}
+ <button class="row" data-act="saveTpl" data-v="${esc(id)}"><span class="k">${ic('layers')}</span><span class="v">Сохранить как шаблон</span></button>
+ ${isNew?'':`<button class="row" data-act="del" data-v="${esc(id)}" style="color:#c62828"><span class="k">${ic('trash')}</span><span class="v">Удалить задачу</span></button>`}</details>`;
+ openSheet('',`<div class="dhd"><div class="dtop"><span>${isNew?'Новая задача':'Задача'}</span><button class="dpath" data-act="pickProj" data-v="${esc(id)}" title="Сменить папку">${pathHtml(t.proj)}</button></div>
+ <div class="dtt${t.done?' dn':''}" data-id="${esc(id)}">${isNew?'':`<button class="ovck" data-act="toggle" aria-label="Выполнено">${t.done?ic('check'):''}</button>`}<textarea class="ttl" id="ttl" dir="auto" rows="1" data-act="rename" placeholder="Что нужно сделать?">${esc(t.title)}</textarea></div>${dChips(t)}</div>${tiles}${more}`,
+ `<button class="btn dcan" data-act="dCancel">Отмена</button><button class="btn dok" data-act="dCreate">${isNew?'Создать':'Готово'}</button><button class="btn dsv" data-act="dSave">Сохранить</button>`);
+ const sh=$('#sheet');sh.dataset.task=id;sh.dataset.kind='task';document.documentElement.classList.add('dmodal');
+ sh.querySelectorAll('.dmore .fld').forEach(r=>{const k=r.querySelector('.fk');if(k&&/Город|עיר|מתחם|Адрес|כתובת/i.test(k.textContent))r.hidden=true});
+ const dm=sh.querySelector('.dmore');if(dm)dm.ontoggle=()=>{S.dmore=dm.open};
+ $('#phIn').onchange=async e=>{t.photos=t.photos||[];for(const f of e.target.files){const u=await toDataUrl(f);if(u)t.photos.push({url:u})}render();detail(id);toast('Фото добавлено')};
+ $('#lblIn').onkeydown=e=>{if(e.key==='Enter'){const v=e.target.value.trim().replace(/^[+#]/,'').toLowerCase();if(!v)return;t.labels=[...new Set([...(t.labels||[]),v])];render();detail(id)}};
+ const ta=$('#ttl'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};fit();requestAnimationFrame(fit);ta.addEventListener('input',fit);ta.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ta.blur()}})};
+document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.closest('#sheet[data-kind=task]'))return;const t=byId(tasks,$('#sheet').dataset.task);if(!t)return;
+ if(el.classList.contains('dfIn')){const f=el.dataset.f;fSet(t,f==='Город'?CITY:f==='מתחם'?MTR:ADR,f,el.value);persist();render();return}
+ if(el.classList.contains('dDate')){t.day=el.value?dayFrom(el.value):null;persist();render();detail(t.id)}});
+document.addEventListener('input',e=>{const el=e.target;if(!el.classList||!el.classList.contains('opIn')||!el.closest('#sheet[data-kind=task]'))return;const t=byId(tasks,$('#sheet').dataset.task),q=document.querySelector('#sheet .dbzq');if(!t||!q)return;q.hidden=!bzOf(t);q.classList.toggle('red',bzNeed(t));q.querySelector('span').textContent=(bzNeed(t)?'⚠ ':'')+'Заказ Bezeq'});
+document.addEventListener('keydown',e=>{if(!$('#sheet').classList.contains('on')||$('#sheet').dataset.kind!=='task')return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();act('dSave')}else if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();act('dCreate')}},true);
+
+/* --- новые действия --- */
+const NAVG={overview:'overview',tree:'tree',project:'tree',folder:'tree',filter:'tree',projects:'tree',schemes:'schemes',cal:'cal'};
+const _act=act;act=function(a,el){const v=el&&el.dataset?el.dataset.v:undefined;if(el&&el.closest&&el.closest('.popm'))closePop();
+ switch(a){
+  case 'openNote':{const n=el&&byId(notes,el.dataset.n);if(n&&n.scheme){openScheme(n.id);return}break}
+  case 'openSch':openScheme(v);return;
+  case 'newScheme':newScheme(v||null);return;
+  case 'addMenu2':if(isDesk()){popMenu(el,addItems(v||''))}else{openSheet('Добавить',addItems(v||''));$('#sheet').dataset.kind='menu'}return;
+  case 'ovNewTask':{if($('#sheet').classList.contains('on'))closeSheetCore();const id=nid();tasks.push({id,title:'',proj:v&&byId(nodes,v)?v:null,day:null,pri:4});S.dnew=id;S.dsnap=null;detail(id);setTimeout(()=>{const x=$('#ttl');if(x)x.focus()},120);return}
+  case 'rmIn':S.rmF=v&&byId(nodes,v)?v:null;S.rm={mode:'time',day:0,time:'09:00',place:null,text:''};remindSheet();return;
+  case 'rmSheet':S.rmF=undefined;break;
+  case 'ovSt':S.ovSt=v;lsSet('rt-ovst',v);render();return;
+  case 'ovMore':S.ovMore[v]=1;render();return;
+  case 'ovAll':S.ovF=null;if(S.view!=='overview')go('overview');else render();return;
+  case 'dsGo':if(S.view==='overview'){S.ovF=v||null;render();$('#main').scrollTop=0;return}break;
+  case 'goV':closeSheetCore();go(v);return;
+  case 'more':{const it=(v2,icon,l)=>mi('goV',icon,l,v2);openSheet('Ещё',it('board','layers','Доска')+it('proc','flow','Процессы')+it('notes','doc','Заметки')+it('places','pin','Места')+mi('bzList','flag','Bezeq без номера заказа','')+it('settings','gear','Настройки'));$('#sheet').dataset.kind='menu';return}
+  case 'dCancel':{const id=$('#sheet').dataset.task,t=byId(tasks,id),s=S.dsnap;if(S.dnew===id){if(t)t.title='';}else if(t&&s&&s.id===id){const o=JSON.parse(s.t);Object.keys(t).forEach(k=>delete t[k]);Object.assign(t,o);for(let i=tasks.length-1;i>=0;i--)if(tasks[i].parent===id)tasks.splice(i,1);JSON.parse(s.subs).forEach(x=>tasks.push(x));toast('Изменения отменены')}closeSheet();setTimeout(render,0);return}
+  case 'dSave':{const id=$('#sheet').dataset.task,t=byId(tasks,id);if(!t)return;if(!dFlushTitle(t)){toast('Введите название задачи');$('#ttl').focus();return}S.dnew=null;S.dsnap={id,t:JSON.stringify(t),subs:JSON.stringify(tasks.filter(s=>s.parent===id))};persistNow();render();toast('Сохранено');return}
+  case 'dCreate':{const id=$('#sheet').dataset.task,t=byId(tasks,id);if(!t)return;if(!dFlushTitle(t)){toast('Введите название задачи');$('#ttl').focus();return}const nw=S.dnew===id;S.dnew=null;S.dsnap=null;persistNow();closeSheet();setTimeout(render,0);toast(nw?'Задача создана':'Сохранено');return}
+ }
+ return _act(a,el)};
+sideMenu=function(id){const n=byId(nodes,id);if(!n)return;
+ openSheet('',`<div class="mhd">${nodeIcon(n)}<b dir="auto">${esc(n.name)}</b></div><div class="lbl" style="margin-top:4px">Добавить сюда</div>`+mi('ovNewTask','check','Задача',id)+mi('rmIn','bell','Напоминание',id)+mi('newScheme','flow','Схема',id)+mi('mkSheet','folder','Подпапка','folder:'+id)+'<div class="lbl">Папка</div>'+mi('editNode','pen','Переименовать',id)+mi('sideProps','doc','Свойства',id)+mi('nCopyMove','move','Копировать и переместить',id)+mi('nTrash','trash','Удалить (в корзину)',id,' red')+mi('sideMore','dotsv','Ещё…',id));
+ $('#sheet').dataset.kind='menu'};
+
+function navHi(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(NAVG[S.view]||'more')));document.documentElement.dataset.view=S.view}
 
 render();
 if(APP)setTimeout(()=>{try{Android.geoResync()}catch(e){}},3000);
