@@ -40,8 +40,28 @@ def data_dir() -> Path:
 
 class _Page(QWebEnginePage):
     notify = Signal(str, str, str)  # id, title, body
+    save_req = Signal(str, str, str)  # kind (file|pdf), name, data
 
     def javaScriptConsoleMessage(self, level, message, line, source):  # noqa: N802
+        if message.startswith("__RT_SAVE__") or message.startswith("__RT_PDF__"):
+            try:
+                pdf = message.startswith("__RT_PDF__")
+                o = json.loads(message[len("__RT_PDF__" if pdf else "__RT_SAVE__"):])
+                self.save_req.emit("pdf" if pdf else "file", o.get("name", "file"), o.get("html") or o.get("b64", ""))
+            except Exception:
+                pass
+            return
+        if message.startswith("__RT_PRINT__"):
+            # печать: открываем готовую страницу в браузере, там Ctrl+P
+            try:
+                from PySide6.QtCore import QUrl
+                from PySide6.QtGui import QDesktopServices
+                f = data_dir() / "print_bezeq.html"
+                f.write_text(message[len("__RT_PRINT__"):], encoding="utf-8")
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(f)))
+            except Exception:
+                pass
+            return
         if message.startswith("__RT_NOTIFY__"):
             try:
                 o = json.loads(message[len("__RT_NOTIFY__"):])
@@ -89,6 +109,7 @@ class TasksWindow(QMainWindow):
         s.setAttribute(QWebEngineSettings.LocalStorageEnabled, True)
         s.setAttribute(QWebEngineSettings.JavascriptCanAccessClipboard, True)
         self.page.notify.connect(self._on_notify)
+        self.page.save_req.connect(self._on_save)
 
         self.view = QWebEngineView(self)
         self.view.setPage(self.page)
@@ -113,6 +134,43 @@ class TasksWindow(QMainWindow):
         self._last_id = ""
 
     # ---------- служебное ----------
+    def _on_save(self, kind: str, name: str, data: str):
+        """Сохранение файла из окна задач: Excel (base64) или PDF (из HTML)."""
+        import base64
+        from PySide6.QtWidgets import QFileDialog
+        from PySide6.QtGui import QDesktopServices, QPageLayout, QPageSize
+        from PySide6.QtCore import QMarginsF
+        filt = "PDF (*.pdf)" if kind == "pdf" else "Excel (*.xlsx);;Все файлы (*.*)"
+        start = str(Path.home() / "Desktop" / name) if (Path.home() / "Desktop").exists() else name
+        path, _ = QFileDialog.getSaveFileName(self, "Сохранить файл", start, filt)
+        if not path:
+            return
+        if kind != "pdf":
+            try:
+                Path(path).write_bytes(base64.b64decode(data))
+                QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+            except Exception as e:  # noqa: BLE001
+                self.tray.showMessage("Regeona", f"Не удалось сохранить: {e}")
+            return
+        # PDF: отдельная невидимая страница с HTML -> printToPdf
+        pg = QWebEnginePage(self)
+        self._pdf_pages = getattr(self, "_pdf_pages", []) + [pg]
+
+        def done(_ok, pg=pg, path=path):
+            layout = QPageLayout(QPageSize(QPageSize.A4), QPageLayout.Landscape, QMarginsF(8, 8, 8, 8), QPageLayout.Millimeter)
+            pg.printToPdf(path, layout)
+
+        def finished(fp, pg=pg):
+            QDesktopServices.openUrl(QUrl.fromLocalFile(fp))
+            try:
+                self._pdf_pages.remove(pg)
+                pg.deleteLater()
+            except Exception:
+                pass
+        pg.loadFinished.connect(done)
+        pg.pdfPrintingFinished.connect(lambda fp, ok: finished(fp) if ok else self.tray.showMessage("Regeona", "Не удалось создать PDF"))
+        pg.setHtml(data, QUrl("file:///"))
+
     def _on_loaded(self, ok: bool):
         self._loaded = ok
         for js in self._pending:

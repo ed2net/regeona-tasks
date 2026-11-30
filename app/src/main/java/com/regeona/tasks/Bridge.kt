@@ -19,6 +19,37 @@ class Bridge(private val a: MainActivity) {
 
     private val dataFile: File get() = File(a.filesDir, "data.json")
 
+    private var printView: android.webkit.WebView? = null
+
+    @JavascriptInterface
+    fun printHtml(html: String, title: String) {
+        a.runOnUiThread {
+            try {
+                val wv = android.webkit.WebView(a)
+                wv.webViewClient = object : android.webkit.WebViewClient() {
+                    override fun onPageFinished(v: android.webkit.WebView, url: String?) {
+                        try {
+                            val pm = a.getSystemService(android.content.Context.PRINT_SERVICE) as android.print.PrintManager
+                            pm.print(title, v.createPrintDocumentAdapter(title), android.print.PrintAttributes.Builder().build())
+                        } catch (e: Exception) { }
+                    }
+                }
+                printView = wv
+                wv.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+            } catch (e: Exception) { }
+        }
+    }
+
+    @JavascriptInterface
+    fun copyText(t: String) {
+        a.runOnUiThread {
+            try {
+                val cm = a.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Regeona", t))
+            } catch (e: Exception) { }
+        }
+    }
+
     @JavascriptInterface
     fun loadData(): String = try {
         if (dataFile.exists()) dataFile.readText(Charsets.UTF_8) else ""
@@ -57,6 +88,12 @@ class Bridge(private val a: MainActivity) {
     @JavascriptInterface
     fun saveFile(name: String, mime: String, text: String) {
         a.runOnUiThread { a.saveFile(name, text) }
+    }
+
+    @JavascriptInterface
+    fun saveFileB64(name: String, mime: String, b64: String) {
+        val bytes = try { android.util.Base64.decode(b64, android.util.Base64.DEFAULT) } catch (e: Exception) { return }
+        a.runOnUiThread { a.saveBytes(name, bytes) }
     }
 
     @JavascriptInterface

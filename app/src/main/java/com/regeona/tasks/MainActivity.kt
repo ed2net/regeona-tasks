@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
     private var cameraFile: File? = null
     private var cameraUri: Uri? = null
     private var pendingSaveText: String? = null
+    private var pendingSaveBytes: ByteArray? = null
     private var waitingForLocation = false
 
     private val fileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
@@ -69,8 +70,17 @@ class MainActivity : ComponentActivity() {
 
     private val saveLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
         val text = pendingSaveText
+        val bytes = pendingSaveBytes
         pendingSaveText = null
-        if (uri != null && text != null) {
+        pendingSaveBytes = null
+        if (uri != null && bytes != null) {
+            try {
+                contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                js("window.toastApp&&window.toastApp('Файл сохранён')")
+            } catch (e: Exception) {
+                js("window.toastApp&&window.toastApp('Не удалось сохранить файл')")
+            }
+        } else if (uri != null && text != null) {
             try {
                 contentResolver.openOutputStream(uri)?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                 js("window.toastApp&&window.toastApp('Файл сохранён')")
@@ -283,6 +293,16 @@ class MainActivity : ComponentActivity() {
                 else js("window.__loc&&window.__loc(null)")
             }
             .addOnFailureListener { js("window.__loc&&window.__loc(null)") }
+    }
+
+    fun saveBytes(name: String, bytes: ByteArray) {
+        pendingSaveText = null
+        pendingSaveBytes = bytes
+        try {
+            saveLauncher.launch(name)
+        } catch (e: ActivityNotFoundException) {
+            pendingSaveBytes = null
+        }
     }
 
     fun saveFile(name: String, text: String) {
